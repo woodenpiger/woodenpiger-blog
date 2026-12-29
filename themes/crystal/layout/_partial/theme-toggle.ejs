@@ -1,0 +1,62 @@
+<%
+  var compact = typeof isCompact !== 'undefined' && isCompact;
+  var isDarkDefault = !(theme.default_theme === 'light' && page.layout !== 'alien-booster');
+%>
+<button
+  type="button"
+  class="celestial-toggle<%= compact ? ' celestial-toggle--compact' : '' %>"
+  role="switch"
+  aria-checked="<%= isDarkDefault ? 'true' : 'false' %>"
+  aria-label="<%= isDarkDefault ? '当前黑洞深色主题，点击滑动切换至地球浅色主题' : '当前地球浅色主题，点击滑动切换至黑洞深色主题' %>"
+  title="切换主题：黑洞（深色）/ 地球（浅色）"
+  data-theme-toggle
+>
+  <span class="ct-track" aria-hidden="true">
+    <!-- 浅色地球模式背景：晴空大气、柔和云缕与右侧装饰小星月 -->
+    <span class="ct-sky">
+      <span class="ct-cloud ct-cloud--1"></span>
+      <span class="ct-cloud ct-cloud--2"></span>
+      <span class="ct-sky-spark ct-sky-spark--1"></span>
+      <span class="ct-sky-spark ct-sky-spark--2"></span>
+      <span class="ct-sky-crescent"></span>
+    </span>
+
+    <!-- 深色黑洞模式背景：深邃星尘 + 向右侧黑洞不断汇聚的引力拉伸星芒与潮汐吸积流 -->
+    <span class="ct-void">
+      <span class="ct-infall ct-infall--1"></span>
+      <span class="ct-infall ct-infall--2"></span>
+      <span class="ct-infall ct-infall--3"></span>
+      <span class="ct-infall ct-infall--4"></span>
+      <span class="ct-infall ct-infall--5"></span>
+      <span class="ct-gravity-arc"></span>
+    </span>
+  </span>
+
+  <!-- 动态滑动天体球：左端为带轨道装饰的旋转地球，右端为带引力吸积张力的卡冈图雅黑洞 -->
+  <span class="ct-orb" aria-hidden="true">
+    <!-- 引力收缩张力脉冲环（仅深色黑洞态激活） -->
+    <span class="ct-bh-pull ct-bh-pull--1"></span>
+    <span class="ct-bh-pull ct-bh-pull--2"></span>
+
+    <!-- 地球外观：海洋高光 + 缓缓自转的大陆块 + 飘移云带 + 倾斜装饰卫星轨道环 -->
+    <span class="ct-earth">
+      <span class="ct-earth__globe">
+        <span class="ct-earth__land"></span>
+        <span class="ct-earth__clouds"></span>
+        <span class="ct-earth__gloss"></span>
+      </span>
+      <span class="ct-earth__ring">
+        <span class="ct-earth__sat"></span>
+      </span>
+      <span class="ct-earth__twinkle"></span>
+    </span>
+
+    <!-- 黑洞外观：纯黑事件视界 + 耀金光子环 + 3D 倾斜自转吸积盘 -->
+    <span class="ct-bh">
+      <span class="ct-bh__halo"></span>
+      <span class="ct-bh__disk ct-bh__disk--back"></span>
+      <span class="ct-bh__core"></span>
+      <span class="ct-bh__disk ct-bh__disk--front"></span>
+    </span>
+  </span>
+</button>

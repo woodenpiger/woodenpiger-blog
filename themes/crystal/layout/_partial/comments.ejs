@@ -1,0 +1,135 @@
+<%
+  var c = theme.comments || {};
+  if (c.enable) {
+    var g = (c.provider === 'giscus' && c.giscus && c.giscus.repo) ? c.giscus : null;
+    var discussionsUrl = g ? ('https://github.com/' + String(g.repo).replace(/^\/+|\/+$/g, '') + '/discussions') : '';
+%>
+<section class="comments-card crystal-glass" id="comments" data-reveal>
+  <div class="glass-inner">
+    <div class="comments-card__head">
+      <h2 class="section-title"><%= __('comments') %></h2>
+      <% if (g) { %>
+      <a class="comments-card__ext" href="<%= discussionsUrl %>" target="_blank" rel="noopener noreferrer">
+        <span>GitHub Discussions</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <% } %>
+    </div>
+    <% if (g) {
+         var giscusAttrs = {
+           'data-repo': String(g.repo || ''),
+           'data-repo-id': String(g.repo_id || ''),
+           'data-category': String(g.category || ''),
+           'data-category-id': String(g.category_id || ''),
+           'data-mapping': String(g.mapping || 'pathname'),
+           'data-strict': '0',
+           'data-reactions-enabled': String(g.reactions_enabled != null ? g.reactions_enabled : '1'),
+           'data-emit-metadata': '0',
+           'data-input-position': String(g.input_position || 'bottom'),
+           'data-lang': String(g.lang || 'zh-CN'),
+           'data-loading': 'lazy',
+           'data-theme': 'transparent_dark'
+         };
+    %>
+    <div class="comments-card__status" id="giscus-status" role="status" aria-live="polite">
+      <span class="comments-card__dot" aria-hidden="true"></span>
+      <span>正在加载 Giscus 评论区… 如网络较慢，也可直接前往 <a href="<%= discussionsUrl %>" target="_blank" rel="noopener noreferrer">GitHub Discussions</a> 参与讨论</span>
+    </div>
+    <div class="giscus"></div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var card = document.getElementById('comments');
+        var statusEl = document.getElementById('giscus-status');
+        var mountHost = document.currentScript ? document.currentScript.parentNode : card;
+        var getGiscusTheme = function () {
+          return root.getAttribute('data-theme') === 'dark' ? 'transparent_dark' : 'noborder_light';
+        };
+        var initialTheme = getGiscusTheme();
+        var syncedAfterBoot = false;
+        var loaded = false;
+
+        function mountGiscus() {
+          if (loaded) return;
+          loaded = true;
+          initialTheme = getGiscusTheme();
+          var s = document.createElement('script');
+          s.src = 'https://giscus.app/client.js';
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          var attrs = <%- crystal_safe_json(giscusAttrs) %>;
+          attrs['data-theme'] = initialTheme;
+          Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+          s.addEventListener('error', function () {
+            if (statusEl) {
+              statusEl.classList.add('is-error');
+              statusEl.textContent = '';
+              var dot = document.createElement('span');
+              dot.className = 'comments-card__dot';
+              dot.setAttribute('aria-hidden', 'true');
+              var msg = document.createElement('span');
+              msg.appendChild(document.createTextNode('未能连接到 giscus.app（可能受网络环境影响），请直接前往 '));
+              var link = document.createElement('a');
+              link.href = <%- crystal_safe_json(discussionsUrl) %>;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.textContent = 'GitHub Discussions ↗';
+              msg.appendChild(link);
+              msg.appendChild(document.createTextNode(' 留言。'));
+              statusEl.appendChild(dot);
+              statusEl.appendChild(msg);
+            }
+          });
+          if (mountHost) mountHost.appendChild(s);
+        }
+
+        if (location.hash === '#comments' || !('IntersectionObserver' in window) || !card) {
+          mountGiscus();
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            if (entries[0] && entries[0].isIntersecting) {
+              io.disconnect();
+              mountGiscus();
+            }
+          }, { rootMargin: '480px 0px' });
+          io.observe(card);
+        }
+
+        window.addEventListener('message', function (ev) {
+          if (ev.origin !== 'https://giscus.app') return;
+          if (!(typeof ev.data === 'object' && ev.data && ev.data.giscus)) return;
+          if (card) card.classList.add('is-giscus-ready');
+          if (!syncedAfterBoot) {
+            syncedAfterBoot = true;
+            var nowTheme = getGiscusTheme();
+            if (nowTheme !== initialTheme) {
+              var frame = document.querySelector('iframe.giscus-frame');
+              if (frame && frame.contentWindow) {
+                try {
+                  frame.contentWindow.postMessage({ giscus: { setConfig: { theme: nowTheme } } }, 'https://giscus.app');
+                } catch (e) {}
+              }
+            }
+          }
+        });
+      })();
+    </script>
+    <% } else if (c.provider === 'waline' && c.waline && c.waline.server_url) {
+         var walineCfg = {
+           el: '#waline',
+           serverURL: String(c.waline.server_url),
+           lang: String(c.waline.lang || 'zh-CN')
+         };
+    %>
+    <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css">
+    <div id="waline"></div>
+    <script type="module">
+      import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+      init(Object.assign(<%- crystal_safe_json(walineCfg) %>, { path: location.pathname }));
+    </script>
+    <% } else { %>
+    <p class="muted">评论系统已启用，请在主题配置中填写 giscus.repo 或 waline.server_url。</p>
+    <% } %>
+  </div>
+</section>
+<% } %>

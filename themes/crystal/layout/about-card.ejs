@@ -1,0 +1,200 @@
+<%
+  /* 关于页：墨钛 Noir Titanium 3D 物理名片（OffscreenCanvas + Web Worker 零卡顿渲染） */
+  var card = page.card || {};
+  var lanyard = page.lanyard || {};
+  var logos = page.logos || {};
+  var profile = theme.profile || {};
+
+  var avatarSrc = card.avatar === false ? '' : (card.avatar || crystal_avatar());
+  var avatarUrl = avatarSrc ? url_for(avatarSrc) : '';
+  var brandText = String(lanyard.text || config.title || config.author || 'Blog').trim();
+  var strapText = String(lanyard.strap_text || lanyard.text || config.author || 'BLOG').toUpperCase();
+  var cardSerial = String(card.serial || '0001');
+  var cardName = card.name || profile.name || config.author || 'Author';
+  var cardHandle = card.handle || profile.handle || '';
+  var cardTitle = card.title || config.subtitle || '';
+  var cardBio = card.bio || profile.bio || config.description || '';
+  var cardLoc = card.location || profile.location || '';
+  var cardEmail = String(card.email || '').trim();
+
+  function sanitizePlatformUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^(https?:|mailto:)/i.test(s) || (s.charAt(0) === '/' && s.charAt(1) !== '/')) {
+      return s;
+    }
+    return '';
+  }
+
+  // 背面 2×3 饱满网格：尊重 frontmatter 中的平台顺序与自定义键（最多前 5 个 + 第 6 格「博客首页」）
+  var defaultOrder = ['github', 'x', 'qq', 'douyin', 'bilibili'];
+  var srcPlatforms = Array.isArray(card.platforms) ? card.platforms.filter(function (p) { return p && p.key; }) : [];
+  var platforms = (srcPlatforms.length ? srcPlatforms.slice(0, 5) : defaultOrder.map(function (k) { return { key: k }; })).map(function (found) {
+    var key = String(found.key);
+    var lg = logos[key] || {};
+    return {
+      key: key,
+      name: found.name || key,
+      url: sanitizePlatformUrl(found.url),
+      handle: found.handle || '',
+      path: found.path || lg.path || ''
+    };
+  });
+  platforms.push({
+    key: 'blog',
+    name: '博客首页',
+    url: url_for('/'),
+    handle: '返回首页',
+    path: 'M12 3.2 3 10.6h2.2V20a1 1 0 0 0 1 1h4.1v-6.2h3.4V21h4.1a1 1 0 0 0 1-1v-9.4H21L12 3.2Z'
+  });
+
+  var cardTags = Array.isArray(card.tags) && card.tags.length ? card.tags.slice(0, 4) : [];
+  var cardCoords = card.coords || '';
+
+  var payloadCard = {
+    theme: card.theme || 'noir-titanium',
+    serial: cardSerial,
+    name: cardName,
+    handle: cardHandle,
+    title: cardTitle,
+    bio: cardBio,
+    tags: cardTags,
+    coords: cardCoords,
+    location: cardLoc,
+    email: cardEmail,
+    avatar: avatarUrl,
+    qr: card.qr || config.url || '/',
+    back_title: card.back_title || '在这些地方找到我',
+    back_note: card.back_note || ''
+  };
+%>
+<header class="stream-bar crystal-glass">
+  <div class="stream-bar__inner glass-inner">
+    <div class="stream-bar__top">
+      <div class="stream-bar__title">
+        <h1><%= page.title || __('menu.about') %></h1>
+        <span><%= page.subtitle || '墨钛 3D 物理实体名片 · 阳极氧化黑钛与抛光倒角' %></span>
+      </div>
+      <span class="stream-bar__count num">N°<%= cardSerial %></span>
+    </div>
+  </div>
+</header>
+
+<section class="idcard-stage" id="idcard-stage">
+  <div class="idcard-stage__inner">
+    <div class="idcard-visual">
+      <div
+        class="idcard-canvas"
+        id="idcard-canvas"
+        tabindex="0"
+        role="application"
+        aria-label="墨钛 3D 物理挂绳名片。支持悬停微倾、横向拖动旋转、任意拖拽甩动、点击翻面查看背面平台图标与复制邮箱；键盘支持左右方向键旋转、F 翻转、R 归位、空格轻拨。"
+        aria-describedby="idcard-controls-hint"
+      >
+        <!-- 纯白舞台建筑光学锚点背景（零动画开销，消除 3D 黑卡悬空孤立感） -->
+        <div class="idcard-stage-backdrop" aria-hidden="true">
+          <svg class="idcard-stage-reticle" viewBox="0 0 800 800" fill="none">
+            <circle cx="400" cy="442" r="196" stroke="rgba(15,23,42,0.055)" stroke-width="1"/>
+            <circle cx="400" cy="442" r="284" stroke="rgba(0,113,227,0.085)" stroke-width="1" stroke-dasharray="4 10"/>
+            <circle cx="400" cy="442" r="356" stroke="rgba(15,23,42,0.038)" stroke-width="1"/>
+            <line x1="56" y1="442" x2="188" y2="442" stroke="rgba(15,23,42,0.055)" stroke-width="1"/>
+            <line x1="612" y1="442" x2="744" y2="442" stroke="rgba(15,23,42,0.055)" stroke-width="1"/>
+            <line x1="400" y1="74" x2="400" y2="146" stroke="rgba(15,23,42,0.05)" stroke-width="1"/>
+            <line x1="400" y1="736" x2="400" y2="782" stroke="rgba(15,23,42,0.05)" stroke-width="1"/>
+            <path d="M112 190h-14v14M688 190h14v14M112 694h-14v-14M688 694h14v-14" stroke="rgba(15,23,42,0.12)" stroke-width="1.2"/>
+          </svg>
+          <span class="idcard-pedestal"></span>
+        </div>
+
+        <!-- 左上角工业规格与正反面实时状态胶囊 -->
+        <div class="idcard-spec-pill" aria-hidden="true">
+          <span class="idcard-spec-pill__dot"></span>
+          <span class="idcard-spec-pill__face" id="idcard-face-label">FACE A · 正面名片</span>
+          <span class="idcard-spec-pill__sep"></span>
+          <span class="idcard-spec-pill__code">TI-NOIR · <%= cardSerial %></span>
+        </div>
+
+        <div class="idcard-hover-tip" id="idcard-hover-tip" aria-hidden="true"></div>
+        <div class="idcard-gesture-hint" aria-hidden="true">
+          <span>悬停微倾 · 拖拽甩动或横滑旋转 · 轻点翻面</span>
+        </div>
+        <noscript><p class="idcard-fallback">需要启用 JavaScript 与 WebGL 才能交互查看 3D 物理名片。</p></noscript>
+      </div>
+
+      <!-- 居中悬浮液态玻璃控制坞（遵循 W3C / Modern Web Guidance Toolbar 规范） -->
+      <div class="idcard-dock-wrap">
+        <div
+          class="idcard-dock crystal-glass"
+          id="idcard-toolbar"
+          role="toolbar"
+          focusgroup="toolbar wrap"
+          aria-label="3D 名片交互控制"
+          aria-controls="idcard-canvas"
+        >
+          <div class="idcard-dock__inner glass-inner">
+            <div class="idcard-dock__group" role="group" aria-label="视角与物理动作">
+              <button type="button" class="dock-btn" data-idcard-action="flip">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                <span><%= card.flip_label || '翻转' %></span>
+                <kbd aria-hidden="true">F</kbd>
+              </button>
+              <button type="button" class="dock-btn" data-idcard-action="reset">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span><%= card.reset_label || '归位' %></span>
+                <kbd aria-hidden="true">R</kbd>
+              </button>
+              <button type="button" class="dock-btn" data-idcard-action="nudge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                <span><%= card.nudge_label || '拨一下' %></span>
+              </button>
+            </div>
+
+            <span class="idcard-dock__sep" role="separator" aria-orientation="vertical"></span>
+
+            <div class="idcard-dock__group" role="group" aria-label="状态与快捷复制">
+              <button type="button" class="dock-btn" data-idcard-action="pause" aria-pressed="false">
+                <svg class="dock-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                <svg class="dock-icon-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+                <span>暂停轻摆</span>
+              </button>
+              <% if (cardEmail) { %>
+              <button type="button" class="dock-btn" data-idcard-action="copy-email" data-email="<%= cardEmail %>">
+                <svg class="dock-icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                <svg class="dock-icon-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>
+                <span>复制邮箱</span>
+              </button>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <p class="idcard-toolbar__hint" id="idcard-controls-hint">拖拽甩动或横滑旋转 · 背面可点图标直达或点邮箱复制 · 键盘 <kbd>←</kbd><kbd>→</kbd> 旋转 / <kbd>Space</kbd> 轻拨</p>
+      </div>
+    </div>
+
+    <!-- 无障碍完整 DOM 文本（屏幕阅读器可读、键盘可聚焦、可直接复制邮箱与打开链接） -->
+    <section class="idcard-a11y-card visually-hidden" aria-label="名片完整文字信息">
+      <h2><%= cardName %><% if (cardHandle) { %>（<%= cardHandle %>）<% } %></h2>
+      <% if (cardTitle) { %><p><%= cardTitle %></p><% } %>
+      <% if (cardBio) { %><p><%= cardBio %></p><% } %>
+      <% if (cardLoc) { %><p><%= cardLoc %></p><% } %>
+      <% if (cardEmail) { %><p>邮箱：<a href="mailto:<%= cardEmail %>"><%= cardEmail %></a></p><% } %>
+      <ul aria-label="社交与站点链接">
+        <% platforms.forEach(function (p) { if (p.url) { %>
+        <li><a href="<%= p.url %>"<% if (p.key !== 'blog') { %> target="_blank" rel="noopener noreferrer"<% } %>><%= p.name %><% if (p.handle) { %> · <%= p.handle %><% } %></a></li>
+        <% } else { %>
+        <li><%= p.name %><% if (p.handle) { %> · <%= p.handle %><% } else { %>（待配置）<% } %></li>
+        <% } }) %>
+      </ul>
+    </section>
+
+    <div class="idcard-sr-live visually-hidden" id="idcard-live" aria-live="polite" aria-atomic="true"></div>
+  </div>
+</section>
+
+<script id="idcard-data" type="application/json"><%- crystal_safe_json({
+  card: payloadCard,
+  platforms: platforms,
+  brandText: brandText,
+  strapText: strapText
+}) %></script>
+<script type="module" src="<%- url_for('/js/idcard.js') %>"></script>

@@ -1,0 +1,42 @@
+<%
+  var title = theme.intro.title || config.title || '晴空博客';
+  var tagline = theme.intro.tagline || config.subtitle || '';
+  var titleChars = Array.from(title);
+  var tagChars = Array.from(tagline);
+  var titleTokens = title.split(/(\s+)/).filter(Boolean);
+  var titleCharIndex = 0;
+  var step = theme.intro.char_delay != null ? Number(theme.intro.char_delay) : 55;
+  if (isNaN(step) || step < 0) step = 55;
+  var tagStep = 20;
+  var titleBase = 220;
+  var tagBase = titleBase + titleChars.length * step + 140;
+  var done = tagBase + tagChars.length * tagStep + 360;
+  var hold = theme.intro.hold != null ? Number(theme.intro.hold) : 450;
+  if (isNaN(hold) || hold < 0) hold = 450;
+  var esc = function (c) { return c === ' ' ? '&nbsp;' : c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+%>
+<div class="intro" id="intro" aria-hidden="true"
+     data-done="<%= done %>" data-hold="<%= hold %>"
+     style="--step: <%= step %>ms; --tag-step: <%= tagStep %>ms; --title-base: <%= titleBase %>ms; --tag-base: <%= tagBase %>ms;">
+  <!-- 深海粒子线条海星幕布：退场时顺着边缘上升光自下而上掀开 -->
+  <div class="intro__stage">
+    <canvas class="intro__bg-canvas" aria-hidden="true"></canvas>
+
+    <div class="intro__hero">
+      <span class="intro__mark" aria-hidden="true">
+        <img src="<%- url_for(crystal_avatar()) %>" alt="" width="60" height="60" decoding="async">
+      </span>
+
+      <p class="intro__title"><% titleTokens.forEach(function (tok) { if (/^\s+$/.test(tok)) { titleCharIndex += Array.from(tok).length; %> <% } else if (/^[\x00-\x7F]{1,14}$/.test(tok)) { %><span class="intro__word"><% Array.from(tok).forEach(function (c) { %><span class="ch" style="--i: <%= titleCharIndex++ %>"><%- esc(c) %></span><% }) %></span><% } else { Array.from(tok).forEach(function (c) { %><span class="ch" style="--i: <%= titleCharIndex++ %>"><%- esc(c) %></span><% }) } }) %></p>
+
+      <% if (tagChars.length) { %>
+      <p class="intro__tagline"><% tagChars.forEach(function (c, i) { %><span class="ch" style="--i: <%= i %>"><%- esc(c) %></span><% }) %></p>
+      <% } %>
+    </div>
+
+    <% if (theme.intro.show_skip) { %><span class="intro__skip"><%= __('skip_intro') %></span><% } %>
+  </div>
+
+  <!-- 顶层全屏边缘流光层：沿屏幕左右边缘从下到上攀升并围合（不受幕布裁切影响） -->
+  <canvas class="intro__edge-canvas" aria-hidden="true"></canvas>
+</div>

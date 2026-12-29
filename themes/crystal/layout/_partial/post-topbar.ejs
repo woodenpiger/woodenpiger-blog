@@ -1,0 +1,46 @@
+<%
+  var name = (theme.profile && theme.profile.name) || config.author;
+%>
+<header class="post-topbar crystal-glass crystal-interactive" id="post-topbar"
+        data-no-tilt data-liquid-lens data-liquid-bezel="18" data-liquid-scale="18" data-liquid-blur="10" data-liquid-saturate="115" data-liquid-brightness="1.04">
+  <div class="post-topbar__bar glass-inner">
+    <a class="post-topbar__brand" href="<%- url_for('/') %>" aria-label="<%= config.title %> · <%= name %>">
+      <span class="post-topbar__avatar">
+        <img src="<%- url_for(crystal_avatar()) %>" alt="" width="34" height="34" decoding="async">
+        <span class="avatar-dot" aria-hidden="true"></span>
+      </span>
+      <span class="post-topbar__identity">
+        <strong class="post-topbar__site"><%= config.title %></strong>
+        <span class="post-topbar__author"><%= name %></span>
+      </span>
+    </a>
+
+    <nav class="post-topbar__nav" id="post-topbar-nav" aria-label="博客导航">
+      <span class="post-topbar__pill" aria-hidden="true"></span>
+      <% crystal_menu_items().forEach(function (m) { %>
+      <a class="post-topbar__link<%= m.active ? ' is-active' : '' %>" href="<%- url_for(m.href) %>"<%- m.active ? ' aria-current="page"' : '' %>>
+        <%- partial('_partial/icon', { name: m.icon }) %>
+        <span><%= __('menu.' + m.key) %></span>
+      </a>
+      <% }) %>
+    </nav>
+
+    <div class="post-topbar__actions">
+      <%- partial('_partial/theme-toggle', { isCompact: true }) %>
+      <% if (theme.search && theme.search.enable) { %>
+      <button type="button" class="post-topbar__search hit-48" data-action="search" aria-label="<%= __('search') %>" title="<%= __('search') %> (Ctrl K)">
+        <%- partial('_partial/icon', { name: 'search' }) %>
+        <span class="post-topbar__search-label"><%= __('search') %></span>
+        <kbd data-kbd-search>Ctrl K</kbd>
+      </button>
+      <% } %>
+
+      <%- partial('_partial/social-links', { linkClass: 'post-topbar__social' }) %>
+
+      <button type="button" class="tool-btn tool-btn--icon post-topbar__menu-btn hit-48" data-action="topbar-toggle" aria-label="<%= __('open_menu') %>" aria-expanded="false" aria-controls="post-topbar-nav">
+        <span class="menu-toggle__icon menu-toggle__icon--open" aria-hidden="true"><%- partial('_partial/icon', { name: 'menu' }) %></span>
+        <span class="menu-toggle__icon menu-toggle__icon--close" aria-hidden="true"><%- partial('_partial/icon', { name: 'close' }) %></span>
+      </button>
+    </div>
+  </div>
+</header>

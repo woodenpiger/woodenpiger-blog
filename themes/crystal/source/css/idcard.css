@@ -1,0 +1,511 @@
+/* ==========================================================================
+   Crystal · idcard.css  (v9 · 墨钛 Noir Titanium · OffscreenCanvas Worker WebGL Stage)
+   ========================================================================== */
+
+/* 关于页渲染预算优化：静止背景光斑，避免与前景 3D 舞台竞争合成带宽 */
+body.page-about-card .light-canvas__beam {
+  animation: none;
+  will-change: auto;
+}
+
+body.page-about-card .stream-bar {
+  position: relative;
+  z-index: 4;
+}
+
+/* ==================== 墨钛舞台容器 ==================== */
+.idcard-stage {
+  --noir-accent: #2f8cff;
+
+  position: relative;
+  z-index: 1;
+  margin-top: -2px;
+  background: transparent;
+}
+
+.idcard-stage__inner {
+  padding: 0;
+}
+
+.idcard-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.idcard-canvas {
+  position: relative;
+  width: 100%;
+  height: clamp(640px, 82dvh, 790px);
+  contain: layout paint;
+  background: transparent;
+  overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.idcard-canvas[data-cursor="grab"] { cursor: grab; }
+.idcard-canvas[data-cursor="grabbing"],
+.idcard-canvas.is-dragging { cursor: grabbing; }
+.idcard-canvas[data-cursor="pointer"] { cursor: pointer; }
+
+.idcard-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 18px;
+}
+
+.idcard-canvas canvas.idcard-gl-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-fluid);
+}
+
+.idcard-canvas.is-ready canvas.idcard-gl-canvas {
+  opacity: 1;
+}
+
+/* ==================== 纯白舞台建筑光学刻度底座 & 顶部实时状态微胶囊 ==================== */
+.idcard-stage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.idcard-stage-reticle {
+  width: min(690px, 94%);
+  height: min(690px, 94%);
+  flex: none;
+}
+
+.idcard-pedestal {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6%;
+  transform: translateX(-50%);
+  width: min(330px, 60%);
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(15, 23, 42, 0.105) 0%,
+    rgba(15, 23, 42, 0.038) 54%,
+    transparent 100%
+  );
+}
+
+.idcard-spec-pill {
+  position: absolute;
+  top: 14px;
+  left: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 16px -6px rgba(15, 23, 42, 0.12);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.idcard-spec-pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--noir-accent);
+  box-shadow: 0 0 0 2px rgba(47, 140, 255, 0.18);
+  flex: none;
+}
+
+.idcard-canvas[data-face="back"] .idcard-spec-pill__dot {
+  background: #0f9d6e;
+  box-shadow: 0 0 0 2px rgba(15, 157, 110, 0.18);
+}
+
+.idcard-spec-pill__face {
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+  color: var(--fg);
+}
+
+.idcard-spec-pill__sep {
+  width: 0;
+  height: 11px;
+  border-inline-start: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.idcard-spec-pill__code {
+  font-family: var(--font-mono);
+  font-size: 0.70rem;
+  letter-spacing: 0.06em;
+  color: var(--fg-subtle);
+}
+
+/* ==================== 背面未配置平台轻量微提示 & 首次手势引导 ==================== */
+.idcard-hover-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  background: rgba(14, 15, 18, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e5ea;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-fluid);
+}
+
+.idcard-hover-tip.is-shown {
+  opacity: 1;
+}
+
+.idcard-gesture-hint {
+  position: absolute;
+  top: 14px;
+  right: 8px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: var(--pill);
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 16px -6px rgba(15, 23, 42, 0.14);
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-fluid), transform 280ms var(--ease-fluid);
+}
+
+.idcard-canvas.is-ready:not(.has-interacted) .idcard-gesture-hint { opacity: 1; }
+.idcard-canvas.has-interacted .idcard-gesture-hint { opacity: 0; transform: translateY(-6px); }
+
+.idcard-canvas.is-fallback {
+  height: auto;
+  min-height: 112px;
+  display: grid;
+  place-items: center;
+}
+
+.idcard-canvas.is-fallback .idcard-stage-backdrop,
+.idcard-canvas.is-fallback .idcard-spec-pill,
+.idcard-canvas.is-fallback .idcard-gesture-hint {
+  display: none;
+}
+
+.idcard-fallback {
+  position: relative;
+  z-index: 3;
+  margin: 0;
+  padding: 28px;
+  font-size: 0.92rem;
+  color: var(--fg-muted);
+  text-align: center;
+}
+
+/* ==================== 居中悬浮液态玻璃控制坞（Floating Glass Control Dock） ==================== */
+.idcard-dock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 4px;
+}
+
+.idcard-dock.crystal-glass {
+  max-width: 100%;
+  border-radius: var(--pill);
+  padding: 1px 3px;
+}
+
+.idcard-dock__inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.idcard-dock__inner::-webkit-scrollbar {
+  display: none;
+}
+
+.idcard-dock__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.idcard-dock__sep {
+  width: 0;
+  height: 18px;
+  margin-inline: 2px;
+  border-inline-start: 1px solid rgba(15, 23, 42, 0.13);
+  flex: none;
+}
+
+.dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 6px 13px;
+  border-radius: var(--pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock-btn {
+    transition:
+      color 160ms var(--ease-fluid),
+      background-color 160ms var(--ease-fluid),
+      border-color 160ms var(--ease-fluid),
+      box-shadow 160ms var(--ease-fluid);
+  }
+}
+
+@media (hover: hover) {
+  .dock-btn:hover {
+    color: var(--fg);
+    background: rgba(15, 23, 42, 0.055);
+  }
+}
+
+.dock-btn:active {
+  background: rgba(15, 23, 42, 0.095);
+}
+
+.dock-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 11%, #ffffff);
+  border-color: color-mix(in oklab, var(--accent) 34%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dock-btn[data-copied] {
+  color: var(--success);
+  background: color-mix(in oklab, var(--success) 10%, #ffffff);
+  border-color: color-mix(in oklab, var(--success) 32%, transparent);
+}
+
+.dock-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.dock-btn .dock-icon-play,
+.dock-btn[aria-pressed="true"] .dock-icon-pause,
+.dock-btn .dock-icon-ok,
+.dock-btn[data-copied] .dock-icon-copy {
+  display: none;
+}
+
+.dock-btn[aria-pressed="true"] .dock-icon-play,
+.dock-btn[data-copied] .dock-icon-ok {
+  display: block;
+}
+
+.dock-btn kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--fg-subtle);
+}
+
+.idcard-toolbar__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--fg-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.idcard-toolbar__hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--fg-muted);
+}
+
+.idcard-a11y-card:not(.visually-hidden),
+.idcard-a11y-card:focus-within {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-strong);
+  font-size: 0.88rem;
+  color: var(--fg);
+}
+
+@media (pointer: coarse) {
+  .dock-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .dock-btn[aria-pressed="true"],
+  .dock-btn[data-copied] {
+    border-color: Highlight;
+    color: ButtonText;
+  }
+}
+
+@media (max-width: 680px) {
+  .idcard-canvas {
+    height: clamp(500px, 74dvh, 610px);
+  }
+  .idcard-dock__inner {
+    gap: 2px;
+    padding: 4px;
+  }
+  .dock-btn {
+    padding: 6px 9px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+  .dock-btn kbd,
+  .idcard-spec-pill__sep,
+  .idcard-spec-pill__code {
+    display: none;
+  }
+  .idcard-gesture-hint {
+    top: auto;
+    right: auto;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    padding: 4px 11px;
+  }
+  .idcard-canvas.has-interacted .idcard-gesture-hint {
+    transform: translate(-50%, 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idcard-canvas canvas.idcard-gl-canvas,
+  .idcard-hover-tip,
+  .idcard-gesture-hint {
+    transition: none;
+  }
+  .idcard-canvas.has-interacted .idcard-gesture-hint {
+    transform: none;
+  }
+}
+
+/* ==================== 深色模式适配（保留 v9 锐化几何与移动端底置引导布局） ==================== */
+html[data-theme="dark"] .idcard-spec-pill,
+html[data-theme="dark"] .idcard-gesture-hint {
+  background: rgba(20, 20, 24, 0.90);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -10px rgba(0, 0, 0, 0.72);
+  color: var(--fg-muted);
+}
+
+html[data-theme="dark"] .idcard-spec-pill__sep,
+html[data-theme="dark"] .idcard-dock__sep {
+  border-inline-start-color: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] .idcard-stage-reticle {
+  filter: invert(1) hue-rotate(180deg);
+  opacity: 0.45;
+}
+
+html[data-theme="dark"] .idcard-pedestal {
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.48) 0%,
+    rgba(0, 0, 0, 0.16) 54%,
+    transparent 100%
+  );
+}
+
+@media (hover: hover) {
+  html[data-theme="dark"] .dock-btn:hover {
+    color: #ffffff;
+    background: #27272f;
+  }
+}
+
+html[data-theme="dark"] .dock-btn:active {
+  background: #30303a;
+}
+
+html[data-theme="dark"] .dock-btn[aria-pressed="true"] {
+  color: #6ab5ff;
+  background: rgba(41, 151, 255, 0.14);
+  border-color: rgba(41, 151, 255, 0.34);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .dock-btn[data-copied] {
+  color: #4ade80;
+  background: rgba(48, 209, 88, 0.14);
+  border-color: rgba(48, 209, 88, 0.34);
+}
+
+html[data-theme="dark"] .dock-btn kbd {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #1e1e24;
+  color: var(--fg-muted);
+}

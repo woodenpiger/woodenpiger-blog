@@ -1,0 +1,10 @@
+<%
+  var socials = (theme.profile && theme.profile.social) || [];
+  var extraClass = (typeof linkClass !== 'undefined' && linkClass) ? (' ' + linkClass) : '';
+  socials.forEach(function (s) {
+    if (!s || !s.url) return;
+%>
+<a class="tool-btn tool-btn--icon<%= extraClass %> hit-48" href="<%- url_for(s.url) %>" aria-label="<%= s.name %>" title="<%= s.name %>"<%- /^https?:/.test(s.url) ? ' target="_blank" rel="noopener"' : '' %>>
+  <%- partial('_partial/icon', { name: s.icon }) %>
+</a>
+<% }) %>

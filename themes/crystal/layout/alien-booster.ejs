@@ -1,0 +1,335 @@
+<%
+  var project = page.project || {};
+  var reviews = Array.isArray(page.reviews) ? page.reviews : [];
+  var repoUrl = project.repo_url || 'https://github.com/woodenpiger/alien-booster-auto-ad';
+  var releaseUrl = project.release_url || (repoUrl + '/releases');
+  var docsUrl = project.docs_url || 'https://woodenpiger.github.io/alien-booster-auto-ad/';
+  var chatCount = reviews.filter(function (r) { return r && r.category === 'chat'; }).length;
+  var communityCount = reviews.filter(function (r) { return r && r.category === 'community'; }).length;
+%>
+<div class="space-page" id="space-page">
+  <!-- 第一幕：沉浸式真实宇宙首屏海报（克制排版，把整片星空与黑洞完整留给视线） -->
+  <section class="space-hero" id="space-hero" aria-labelledby="space-hero-title">
+    <div class="space-hero__top">
+      <span class="space-coord">
+        <span class="space-coord__dot" aria-hidden="true"></span>
+        <span>GARGANTUA · EVENT HORIZON</span>
+      </span>
+      <span class="space-telemetry" id="space-telemetry" aria-hidden="true">ORBIT 33.0 Rs · DILATION 1.03×</span>
+    </div>
+
+    <div class="space-hero__body">
+      <div class="space-identity">
+        <span class="space-icon-wrap">
+          <img
+            src="<%- url_for('/images/alien-booster-icon.png') %>"
+            alt="外星仔加速器自动观看广告图标"
+            width="52"
+            height="52"
+            fetchpriority="high"
+          >
+        </span>
+        <div class="space-identity__meta">
+          <strong><%= project.name || 'AlienBooster' %></strong>
+          <span><%= project.version || 'v1.0.0-beta.2' %> · 开源桌面工具</span>
+        </div>
+      </div>
+
+      <h1 class="space-hero__title" id="space-hero-title">
+        <span>外星仔加速器</span>
+        <span>自动观看广告</span>
+      </h1>
+
+      <p class="space-hero__lead">
+        面向 MuMu 模拟器的 Windows 免安装自动化工具。自动完成每日 21 轮激励任务，6.5–8.5 分钟稳定领取 6 小时可暂停加速时长。
+      </p>
+
+      <div class="space-hero__actions">
+        <a class="space-btn space-btn--light hit-48" href="<%- repoUrl %>" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          <span>GitHub 仓库</span>
+        </a>
+        <a class="space-btn space-btn--line hit-48" href="<%- releaseUrl %>" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>下载便携版</span>
+        </a>
+        <a class="space-text-link hit-48" href="#space-reviews">查看好评轮盘</a>
+      </div>
+    </div>
+
+    <!-- 首屏底缘极简观测仪控制栏 -->
+    <div class="space-hero__bar">
+      <p class="space-hint" id="space-hint">移动或拖拽调整观测轨道 · 按住画面感受黑洞引力坍缩张力</p>
+      <div class="space-controls" role="toolbar" aria-label="外太空黑洞观测控制">
+        <button type="button" class="space-ctrl" data-cosmos-action="surge">
+          <span>潮汐脉动</span>
+        </button>
+        <button type="button" class="space-ctrl" data-cosmos-action="reset">
+          <span>归位轨道</span>
+        </button>
+        <button type="button" class="space-ctrl" id="cosmos-pause-btn" data-cosmos-action="pause" aria-pressed="false">
+          <span id="cosmos-pause-label">暂停运转</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二幕：极简星际规格速览（无卡片盒子，仅以极细星光线轻托三项核心说明） -->
+  <section class="space-brief" aria-label="项目简要说明">
+    <div class="space-brief__item">
+      <span class="space-brief__k num">01 · +360 MIN</span>
+      <h2>每日 21 轮自动满额</h2>
+      <p>三阶段自动连刷，单轮均速 ~18–22s，4 域白名单抓包与余额真值闭环毫秒早退。</p>
+    </div>
+    <div class="space-brief__item">
+      <span class="space-brief__k num">02 · AUTO MULTI</span>
+      <h2>四层多开自动发现</h2>
+      <p>零配置自动识别 MuMu 多开端口，温和容错防风控，停止或关窗必自动还原直连。</p>
+    </div>
+    <div class="space-brief__item">
+      <span class="space-brief__k num">03 · PORTABLE</span>
+      <h2>Windows 免安装开源</h2>
+      <p>
+        44.1 MB 绿色压缩包零 Python 依赖，支持
+        <a href="<%- docsUrl %>" target="_blank" rel="noopener noreferrer">在线文档</a>
+        与
+        <button type="button" class="space-copy-inline" data-ab-copy="<%- project.sha256 %>">复制 SHA-256 校验</button>。
+      </p>
+    </div>
+  </section>
+
+  <!-- 第三幕（网页最底部）：零穿模星轨 3D 好评轮盘播放 -->
+  <section class="space-wheel-section" id="space-reviews" aria-labelledby="space-reviews-title">
+    <div class="space-wheel__head">
+      <div class="space-wheel__titles">
+        <span class="space-wheel__eyebrow">ORBITAL FEEDBACK · 真实用户回响</span>
+        <h2 id="space-reviews-title">好评星轨轮盘</h2>
+        <p class="space-wheel__note">全部客户头像、昵称及位置信息已完成不可逆磨砂打码与裁剪 · 拖拽或点击切换，点击居中卡片放大原图</p>
+      </div>
+
+      <div class="space-wheel__filters" id="wheel-filters" role="group" aria-label="好评分类筛选">
+        <button type="button" class="wheel-filter is-active" data-wheel-filter="all" aria-pressed="true">全部 <span class="num"><%= reviews.length %></span></button>
+        <button type="button" class="wheel-filter" data-wheel-filter="chat" aria-pressed="false">私信 <span class="num"><%= chatCount %></span></button>
+        <button type="button" class="wheel-filter" data-wheel-filter="community" aria-pressed="false">社区 <span class="num"><%= communityCount %></span></button>
+      </div>
+    </div>
+
+    <!-- 零穿模平面合成 3D Coverflow 轮盘舞台 -->
+    <div class="space-wheel-stage" id="wheel-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="客户好评 3D 轮盘画廊">
+      <svg class="space-wheel-orbit" viewBox="0 0 1100 220" fill="none" aria-hidden="true">
+        <ellipse cx="550" cy="120" rx="510" ry="74" stroke="url(#wheelOrbitGrad)" stroke-width="1"/>
+        <ellipse cx="550" cy="120" rx="390" ry="52" stroke="rgba(255,214,165,0.10)" stroke-width="1" stroke-dasharray="3 9"/>
+        <defs>
+          <linearGradient id="wheelOrbitGrad" x1="40" y1="120" x2="1060" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255,196,128,0)"/>
+            <stop offset="22%" stop-color="rgba(255,196,128,0.22)"/>
+            <stop offset="50%" stop-color="rgba(255,240,214,0.48)"/>
+            <stop offset="78%" stop-color="rgba(255,196,128,0.22)"/>
+            <stop offset="100%" stop-color="rgba(255,196,128,0)"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="space-wheel-track" id="wheel-track">
+        <% reviews.forEach(function (rv, idx) { %>
+        <article
+          class="wheel-card"
+          data-wheel-idx="<%= idx %>"
+          data-category="<%= rv.category %>"
+          data-full-src="<%- url_for(rv.image) %>"
+          data-caption="<%= rv.quote %>"
+          data-tag="<%= rv.tag %>"
+          aria-label="第 <%= idx + 1 %> 条好评：<%= rv.quote %>"
+        >
+          <button type="button" class="wheel-card__btn">
+            <div class="wheel-card__frame">
+              <img
+                src="<%- url_for(rv.image) %>"
+                width="<%= rv.width %>"
+                height="<%= rv.height %>"
+                loading="lazy"
+                decoding="async"
+                alt="<%= rv.alt %>"
+              >
+            </div>
+            <div class="wheel-card__cap">
+              <span class="wheel-card__tag"><%= rv.tag %></span>
+              <span class="wheel-card__quote"><%= rv.quote %></span>
+            </div>
+            <span class="wheel-card__veil" aria-hidden="true"></span>
+          </button>
+        </article>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- 轮盘底部星轨控制台 -->
+    <div class="space-wheel-nav">
+      <button type="button" class="wheel-nav-btn hit-48" id="wheel-prev" aria-label="上一条好评">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+
+      <div class="wheel-dots" id="wheel-dots" role="tablist" aria-label="切换好评位置"></div>
+
+      <button type="button" class="wheel-nav-btn hit-48" id="wheel-next" aria-label="下一条好评">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <span class="wheel-sep" aria-hidden="true"></span>
+
+      <button type="button" class="wheel-play-btn hit-48" id="wheel-autoplay-btn" aria-pressed="false">
+        <span id="wheel-autoplay-label">暂停轮盘</span>
+      </button>
+      <span class="wheel-counter num" id="wheel-counter">01 / <%= reviews.length < 10 ? '0' + reviews.length : reviews.length %></span>
+    </div>
+  </section>
+
+  <!-- 全屏无序飞行小组件：融于深空的瘦瘦外星仔星环飞船 + 轻盈微频播报气泡（按住可拖动随便飞） -->
+  <div class="alien-airspace" id="alien-airspace" aria-label="外星仔飞船无序巡航层">
+    <div class="alien-trail-layer" id="alien-trail-layer" aria-hidden="true"></div>
+    <div class="alien-roamer-wrap" id="alien-roamer-wrap">
+      <!-- 轻盈深空微频播报气泡（自动随位置防出界翻转，低存在感融于宇宙氛围） -->
+      <div class="alien-whisper is-visible" id="alien-whisper" role="status" aria-live="off">
+        <span class="alien-whisper__dot" aria-hidden="true"></span>
+        <span class="alien-whisper__text" id="alien-whisper-text">外星仔加速器自动看广告 · <em>开源免费</em></span>
+      </div>
+
+      <button
+        type="button"
+        class="alien-roamer"
+        id="alien-roamer"
+        aria-label="外星仔飞船：无序飞行中，按住可拖动全屏飞行，轻点可切换加速方向"
+      >
+        <svg class="alien-roamer__svg" viewBox="0 0 112 96" width="80" height="68" fill="none" aria-hidden="true">
+          <defs>
+            <!-- 极克制微弱环境光晕（兼顾黑洞暖金与图标翡翠绿） -->
+            <radialGradient id="roamerHalo" cx="50%" cy="58%" r="48%">
+              <stop offset="0%" stop-color="rgba(94,242,168,0.18)"/>
+              <stop offset="52%" stop-color="rgba(243,181,107,0.08)"/>
+              <stop offset="100%" stop-color="rgba(94,242,168,0)"/>
+            </radialGradient>
+            <!-- 透明高透石英穹顶（带微弱暖金环境反射，不突兀） -->
+            <linearGradient id="roamerDome" x1="22%" y1="10%" x2="82%" y2="90%">
+              <stop offset="0%" stop-color="rgba(255,244,226,0.34)"/>
+              <stop offset="42%" stop-color="rgba(165,243,252,0.12)"/>
+              <stop offset="100%" stop-color="rgba(10,14,24,0.28)"/>
+            </linearGradient>
+            <!-- 深空曜石黑钛碟形机身 -->
+            <linearGradient id="roamerHull" x1="14%" y1="18%" x2="86%" y2="86%">
+              <stop offset="0%" stop-color="#3a3d46"/>
+              <stop offset="44%" stop-color="#171a22"/>
+              <stop offset="100%" stop-color="#090c12"/>
+            </linearGradient>
+            <!-- 机身暖金黑洞边缘反光描边 -->
+            <linearGradient id="roamerRimLight" x1="0%" y1="25%" x2="100%" y2="75%">
+              <stop offset="0%" stop-color="rgba(255,214,158,0.52)"/>
+              <stop offset="50%" stop-color="rgba(226,232,240,0.24)"/>
+              <stop offset="100%" stop-color="rgba(94,242,168,0.42)"/>
+            </linearGradient>
+            <!-- 图标同款分段能量环（柔和低饱和光学光带） -->
+            <linearGradient id="roamerRing" x1="8%" y1="50%" x2="92%" y2="50%">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="48%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#f0fdfa"/>
+            </linearGradient>
+            <!-- 精致细离子微焰 -->
+            <radialGradient id="roamerIon" cx="50%" cy="18%" r="74%">
+              <stop offset="0%" stop-color="rgba(236,254,255,0.88)"/>
+              <stop offset="42%" stop-color="rgba(94,242,168,0.45)"/>
+              <stop offset="100%" stop-color="rgba(56,189,248,0)"/>
+            </radialGradient>
+            <!-- 瘦瘦外星仔乳白柔光头部 -->
+            <linearGradient id="alienHeadGrad" x1="26%" y1="10%" x2="78%" y2="94%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="68%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#b6c2d1"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 柔和深空体积微晕 -->
+          <ellipse cx="56" cy="58" rx="46" ry="26" fill="url(#roamerHalo)"/>
+
+          <!-- 精致底部引力微喷口与纤细离子尾光 -->
+          <g class="alien-roamer__flame">
+            <ellipse cx="56" cy="76" rx="9.5" ry="7.5" fill="url(#roamerIon)"/>
+            <path d="M51.5 70 L56 85.5 L60.5 70 Z" fill="url(#roamerIon)" opacity="0.72"/>
+          </g>
+          <path d="M46.5 66 L49.8 71.5 H62.2 L65.5 66 Z" fill="#181d27" stroke="rgba(226,232,240,0.32)" stroke-width="0.9"/>
+          <ellipse cx="56" cy="71.5" rx="5.5" ry="1.6" fill="#5ef2a8" opacity="0.82"/>
+
+          <!-- 后半圈分段量子能量环 -->
+          <path d="M11 56 A45 13.5 0 0 1 101 56" stroke="url(#roamerRing)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5.5 5" opacity="0.44"/>
+
+          <!-- 曜石黑钛碟形主舰体 -->
+          <ellipse cx="56" cy="57" rx="36.5" ry="11" fill="url(#roamerHull)" stroke="url(#roamerRimLight)" stroke-width="1.15"/>
+          <ellipse cx="56" cy="54.8" rx="27.5" ry="7.2" fill="#0f131b" stroke="rgba(255,236,209,0.16)" stroke-width="0.8"/>
+
+          <!-- 浅色白昼模式专用轻熏黑座舱底衬（黑色模式 opacity:0 完全保持原貌，白昼模式让白头外星仔清晰立体） -->
+          <path class="alien-roamer__light-tint" d="M33 52.5 C33 27 42 12.5 56 12.5 C70 12.5 79 27 79 52.5 C71.5 57.5 40.5 57.5 33 52.5 Z" fill="rgba(15,23,42,0.44)"/>
+
+          <!-- 舱内：图标同款瘦瘦的外星仔（纯白倒梨头 + 双球微晃触角 + 翡翠绿杏仁大眼 + 纤瘦黑青身躯） -->
+          <g class="alien-roamer__pilot">
+            <!-- 瘦瘦小肩颈与紧身宇航服 -->
+            <path d="M53.2 44.8 L52.1 54.6 H59.9 L58.8 44.8 Z" fill="#161c26" stroke="rgba(94,242,168,0.45)" stroke-width="0.8"/>
+            <line x1="56" y1="47.2" x2="56" y2="52.4" stroke="#5ef2a8" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M52.4 47.4 L47.4 51.6 L50.4 53.8" stroke="#cbd5e1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M59.6 47.4 L64.6 51.6 L61.6 53.8" stroke="#cbd5e1" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="54.6" y="41.4" width="2.8" height="4.4" rx="1.4" fill="#dbe3ec"/>
+            <!-- 双球触角 -->
+            <g class="alien-roamer__antennas">
+              <path d="M50.8 27 Q47.8 21.2 45.2 19.2" stroke="#f1f5f9" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="44.8" cy="18.8" r="2.3" fill="#f8fafc"/>
+              <path d="M61.2 27 Q64.2 21.2 66.8 19.2" stroke="#f1f5f9" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="67.2" cy="18.8" r="2.3" fill="#f8fafc"/>
+            </g>
+            <!-- 乳白倒梨形外星大头 -->
+            <path d="M56 24.8 C62.8 24.8 66.4 29.8 65.4 35.6 C64.4 40.4 60 43.2 56 43.2 C52 43.2 47.6 40.4 46.6 35.6 C45.6 29.8 49.2 24.8 56 24.8 Z" fill="url(#alienHeadGrad)"/>
+            <!-- 斜挑翡翠绿杏仁大眼 -->
+            <g class="alien-roamer__eyes">
+              <ellipse cx="51.7" cy="35" rx="3.7" ry="2.2" transform="rotate(24 51.7 35)" fill="#4ef09f"/>
+              <ellipse cx="60.3" cy="35" rx="3.7" ry="2.2" transform="rotate(-24 60.3 35)" fill="#4ef09f"/>
+              <circle cx="50.8" cy="34.2" r="0.72" fill="#ecfeff" opacity="0.88"/>
+              <circle cx="59.4" cy="34.2" r="0.72" fill="#ecfeff" opacity="0.88"/>
+            </g>
+          </g>
+
+          <!-- 高透穹顶玻璃罩 + 暖金星际高光 -->
+          <path d="M33 52.5 C33 27 42 12.5 56 12.5 C70 12.5 79 27 79 52.5 C71.5 57.5 40.5 57.5 33 52.5 Z" fill="url(#roamerDome)" stroke="rgba(255,240,218,0.34)" stroke-width="1.05"/>
+          <path d="M39.5 39 C41 25.8 46.8 17.6 53.6 16.4" stroke="rgba(255,246,232,0.52)" stroke-width="1.5" stroke-linecap="round"/>
+
+          <!-- 前半圈分段量子加速能量环 -->
+          <g class="alien-roamer__ring-front">
+            <path d="M11 56 A45 13.5 0 0 0 101 56" stroke="url(#roamerRing)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4.8" opacity="0.88"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 原生高清预览灯箱（Modern Web Guidance: closedby="any" + 轻点背景回退） -->
+  <dialog class="ui-dialog ui-dialog-center ab-lightbox" id="ab-lightbox" closedby="any" aria-labelledby="ab-lightbox-caption">
+    <div class="ab-lightbox__shell">
+      <header class="ab-lightbox__bar">
+        <div class="ab-lightbox__meta">
+          <span class="wheel-card__tag" id="ab-lightbox-tag"></span>
+          <span class="ab-lightbox__counter num" id="ab-lightbox-counter">01 / 11</span>
+        </div>
+        <button type="button" class="ab-lightbox__close hit-48" data-ab-close aria-label="关闭大图预览">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="ab-lightbox__stage">
+        <button type="button" class="ab-lightbox__nav prev hit-48" data-ab-prev aria-label="上一张好评截图">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="ab-lightbox__img-wrap">
+          <img id="ab-lightbox-img" src="" alt="" decoding="async">
+        </div>
+        <button type="button" class="ab-lightbox__nav next hit-48" data-ab-next aria-label="下一张好评截图">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <p class="ab-lightbox__caption" id="ab-lightbox-caption"></p>
+    </div>
+  </dialog>
+</div>

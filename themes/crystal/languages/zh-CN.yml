@@ -1,0 +1,69 @@
+menu:
+  home: 全部博文
+  archives: 博文归档
+  categories: 博文分类
+  tags: 博文标签
+  play: 轻松一刻
+  alien_booster: 外星仔加速器自动观看广告
+  about: 关于博客
+search: 搜索博文
+search_placeholder: 搜索博文标题、分类、标签或正文关键词…
+search_empty: 没有找到相关博文
+search_hint: 输入关键词即时检索全站博文
+search_loading: 正在读取博文索引…
+open_menu: 展开侧边栏
+skip_intro: 点击任意处或按 Esc 跳过
+read_more: 阅读全文
+all_posts: 全部
+pinned: 置顶
+words: 字
+min_read: 分钟
+updated: 更新于
+toc: 本文目录
+prev_post: 上一篇
+next_post: 下一篇
+archives: 博文归档
+categories: 博文分类
+tags: 博文标签
+posts: 篇
+total_posts: 共 %d 篇博文
+back_to_top: 回到顶部
+copy: 复制
+copied: 已复制
+copyright_author: 作者
+copyright_link: 链接
+copyright_license: 许可
+copyright_text: 本文采用 CC BY-NC-SA 4.0 许可协议，转载请注明出处。
+comments: 留言评论
+page_not_found: 页面不见了
+back_home: 返回博客首页
+play_desc: 写文看累了？来和像素 3D 小人一起跳舞摸鱼吧
+play_fullscreen: 全屏游玩
+play_exit_fullscreen: 退出全屏
+play_new_tab: 新窗口打开
+play_reload: 重新载入
+year_posts: '%d 篇'
+replay_intro: 重播开屏
+related_posts: 相关推荐
+close: 关闭
+zoom_image: 查看大图
+skip_to_content: 跳到正文
+page_num: 第 %d 页
+total_categories: '%d 个分类'
+total_tags: 共 %d 枚标签
+stat_posts: 博文
+stat_categories: 分类
+stat_tags: 标签
+expand_all: 展开全部
+collapse: 收起
+prev_page: 上一页
+next_page: 下一页
+kbd_select: 选择
+kbd_open: 打开
+kbd_invoke: 唤起
+search_error: 搜索索引加载失败，请重试
+code_copied: 代码已复制到剪贴板
+all_posts_label: 显示全部 {n} 篇博文
+cat_posts_label: 「{cat}」分类下共 {n} 篇博文
+play_reloaded: 小游戏已重新载入
+play_fs_unsupported: 当前浏览器不支持内嵌全屏，请点击新窗口打开

@@ -1,0 +1,12 @@
+<%
+  var archiveTitle = page.year
+    ? (page.month ? (page.year + ' / ' + String(page.month).padStart(2, '0')) : String(page.year))
+    : __('archives');
+  var archiveCount = page.year ? page.posts.length : site.posts.length;
+%>
+<%- partial('_partial/stream-bar', {
+  title: archiveTitle,
+  subtitle: page.year ? (__('archives') + ' · ' + _p('total_posts', archiveCount)) : _p('total_posts', archiveCount)
+}) %>
+<%- partial('_partial/timeline', { posts: page.posts }) %>
+<%- partial('_partial/pagination') %>

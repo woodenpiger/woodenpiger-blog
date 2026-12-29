@@ -1,0 +1,25 @@
+<%
+  var year = new Date().getFullYear();
+  var since = theme.footer && theme.footer.since;
+%>
+<footer class="blog-footer crystal-surface">
+  <span class="glass-inner">&copy; <%= since && since < year ? since + ' – ' : '' %><%= year %> <%= config.author %> · <%= config.title %></span>
+  <% if (theme.counter && theme.counter.enable) { %>
+  <span class="glass-inner blog-footer__stats" aria-label="全站访问统计">
+    <span id="busuanzi_container_site_uv" class="blog-footer__stat">访问人数 <b class="num" id="busuanzi_value_site_uv">—</b></span>
+    <span class="blog-footer__dot" aria-hidden="true">·</span>
+    <span id="busuanzi_container_site_pv" class="blog-footer__stat">总访问量 <b class="num" id="busuanzi_value_site_pv">—</b></span>
+  </span>
+  <% } %>
+  <span class="glass-inner blog-footer__meta">
+    <% if (crystal_intro_here()) { %>
+    <button type="button" class="blog-footer__btn" data-action="replay-intro"><%= __('replay_intro') %></button>
+    <% } %>
+    <% if (theme.footer && theme.footer.powered) { %>
+    <span>Powered by <a href="https://hexo.io" target="_blank" rel="noopener">Hexo</a> · Crystal</span>
+    <% } %>
+    <% if (theme.footer && theme.footer.beian) { %>
+    <span>· <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener"><%= theme.footer.beian %></a></span>
+    <% } %>
+  </span>
+</footer>

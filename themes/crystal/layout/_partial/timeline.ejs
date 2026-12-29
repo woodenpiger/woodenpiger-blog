@@ -1,0 +1,35 @@
+<%
+  var lastYear = null;
+  var groups = [];
+  posts.each(function (p) {
+    var y = date(p.date, 'YYYY');
+    if (y !== lastYear) { groups.push({ year: y, items: [] }); lastYear = y; }
+    groups[groups.length - 1].items.push(p);
+  });
+%>
+<div class="timeline">
+  <% groups.forEach(function (g, gi) { %>
+  <section data-reveal style="--ri: <%= gi %>">
+    <h2 class="timeline__year-head">
+      <span class="num"><%= g.year %></span>
+      <small><%= _p('year_posts', g.items.length) %></small>
+    </h2>
+    <div class="timeline__card crystal-glass">
+      <div class="timeline__wrap glass-inner">
+        <span class="timeline__pill" aria-hidden="true"></span>
+        <ol class="timeline__list">
+          <% g.items.forEach(function (p) { var cat = crystal_first_cat(p); %>
+          <li>
+            <a class="timeline__link" href="<%- url_for(p.path) %>">
+              <time datetime="<%= date_xml(p.date) %>"><%= date(p.date, 'MM-DD') %></time>
+              <span class="timeline__title"><%= p.title %></span>
+              <% if (cat) { %><span class="chip"><%= cat.name %></span><% } %>
+            </a>
+          </li>
+          <% }) %>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <% }) %>
+</div>

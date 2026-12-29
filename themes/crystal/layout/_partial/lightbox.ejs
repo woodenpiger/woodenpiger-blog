@@ -1,0 +1,11 @@
+<dialog class="ui-dialog ui-dialog-center lightbox-dialog" id="crystal-lightbox" closedby="any" aria-label="<%= __('zoom_image') %>">
+  <div class="lightbox__stage">
+    <button type="button" class="lightbox__close hit-48" data-action="lightbox-close" aria-label="<%= __('close') %>" title="<%= __('close') %> (Esc)">
+      <%- partial('_partial/icon', { name: 'close' }) %>
+    </button>
+    <figure class="lightbox__figure">
+      <img class="lightbox__img" id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+      <figcaption class="lightbox__caption" id="lightbox-caption" hidden></figcaption>
+    </figure>
+  </div>
+</dialog>

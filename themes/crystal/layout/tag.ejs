@@ -1,0 +1,6 @@
+<%- partial('_partial/stream-bar', {
+  title: '#' + page.tag,
+  subtitle: __('tags') + ' · ' + _p('total_posts', page.posts.length)
+}) %>
+<%- partial('_partial/timeline', { posts: page.posts }) %>
+<%- partial('_partial/pagination') %>

@@ -1,0 +1,39 @@
+<% var totalSitePosts = Math.max(1, site.posts.length); %>
+<header class="stream-bar crystal-glass crystal-interactive" data-no-tilt data-liquid-lens data-liquid-bezel="18" data-liquid-scale="16" data-liquid-blur="18" data-liquid-saturate="110" data-liquid-brightness="1.06" data-reveal style="--ri: 0">
+  <div class="stream-bar__inner glass-inner">
+    <div class="stream-bar__top">
+      <div class="stream-bar__title">
+        <h1><%= page.title || __('categories') %></h1>
+        <span><%= _p('total_categories', site.categories.length) %> · <%= _p('total_posts', site.posts.length) %></span>
+      </div>
+      <span class="stream-bar__count num">INDEX · <%= String(site.categories.length).padStart(2, '0') %></span>
+    </div>
+  </div>
+</header>
+<div class="cat-grid">
+  <% site.categories.sort('length', -1).each(function (c, i) {
+       var share = Math.max(12, Math.round((c.length / totalSitePosts) * 100));
+  %>
+  <a class="cat-card crystal-glass crystal-interactive" href="<%- url_for(c.path) %>" data-reveal style="--ri: <%= i %>">
+    <div class="cat-card__head glass-inner">
+      <div class="cat-card__id">
+        <span class="cat-card__idx num"><%= String(i + 1).padStart(2, '0') %></span>
+        <span class="cat-card__name"><%= c.name %></span>
+      </div>
+      <span class="cat-card__count num"><%= c.length %> <%= __('posts') %></span>
+    </div>
+    <div class="cat-card__bar glass-inner" aria-hidden="true">
+      <span style="width: <%= share %>%"></span>
+    </div>
+    <ul class="cat-card__list glass-inner">
+      <% c.posts.sort('date', -1).limit(3).each(function (p, pi) { %>
+      <li><span class="cat-card__li-num num"><%= String(pi + 1).padStart(2, '0') %></span><span class="cat-card__li-text"><%= p.title %></span></li>
+      <% }) %>
+    </ul>
+    <span class="cat-card__foot glass-inner">
+      <span>浏览该分类</span>
+      <%- partial('_partial/icon', { name: 'arrow-right' }) %>
+    </span>
+  </a>
+  <% }) %>
+</div>

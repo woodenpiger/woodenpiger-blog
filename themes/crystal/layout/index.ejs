@@ -1,0 +1,54 @@
+<%
+  var first = (page.current || 1) === 1;
+  var cats = [];
+  site.categories.sort('length', -1).each(function (c) { cats.push({ name: c.name, count: c.length }); });
+%>
+<header class="stream-bar crystal-glass crystal-interactive" data-no-tilt data-liquid-lens data-liquid-bezel="18" data-liquid-scale="16" data-liquid-blur="18" data-liquid-saturate="110" data-liquid-brightness="1.06" data-reveal style="--ri: 0">
+  <div class="stream-bar__inner glass-inner">
+    <div class="stream-bar__top">
+      <div class="stream-bar__title">
+        <h1><%= first ? config.title : (config.title + ' · ' + _p('page_num', page.current)) %></h1>
+        <span><%= config.subtitle %></span>
+      </div>
+      <span class="stream-bar__count num" id="stream-count" data-total="<%= site.posts.length %>" data-total-label="<%= _p('total_posts', site.posts.length) %>"><%= _p('total_posts', site.posts.length) %></span>
+    </div>
+
+    <% if (first && cats.length) { %>
+    <div class="filter-dock" id="filter-dock" data-expanded="false">
+      <span class="filter-dock__pill" aria-hidden="true"></span>
+      <div class="filter-dock__fixed">
+        <button type="button" class="filter-pill" data-filter="all" aria-pressed="true"><%= __('all_posts') %></button>
+        <span class="filter-dock__sep" aria-hidden="true"></span>
+      </div>
+
+      <div class="filter-dock__viewport" id="filter-viewport">
+        <div class="filter-dock__track" id="filter-track" role="group" aria-label="按分类筛选博文">
+          <% cats.forEach(function (c) { %>
+          <button type="button" class="filter-pill" data-filter="<%= c.name %>" aria-pressed="false" title="<%= c.name %> (<%= c.count %>)">
+            <span><%= c.name %></span><em class="filter-pill__num"><%= c.count %></em>
+          </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="filter-dock__controls" id="filter-controls" hidden>
+        <button type="button" class="filter-dock__arrow" data-filter-scroll="-1" aria-label="向左查看标签">
+          <%- partial('_partial/icon', { name: 'chevron-left' }) %>
+        </button>
+        <button type="button" class="filter-dock__arrow" data-filter-scroll="1" aria-label="向右查看标签">
+          <%- partial('_partial/icon', { name: 'chevron-right' }) %>
+        </button>
+        <button type="button" class="filter-dock__more" id="filter-toggle" aria-expanded="false"><%= __('expand_all') %></button>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</header>
+
+<section class="post-stream" id="post-stream" aria-label="博客文章列表">
+  <% page.posts.each(function (post, i) { %>
+    <%- partial('_partial/post-card', { post: post, index: i, firstCard: first && i === 0 }) %>
+  <% }) %>
+</section>
+
+<%- partial('_partial/pagination') %>

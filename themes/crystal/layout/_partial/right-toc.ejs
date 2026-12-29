@@ -1,0 +1,15 @@
+<aside class="right-toc" id="right-toc" aria-label="<%= __('toc') %>">
+  <nav class="toc-card crystal-glass" data-reveal style="--ri: 1" aria-label="<%= __('toc') %>">
+    <div class="glass-inner">
+      <button type="button" class="toc-card__head" id="toc-toggle" aria-expanded="false" aria-controls="toc">
+        <%- partial('_partial/icon', { name: 'file' }) %>
+        <span><%= __('toc') %></span>
+        <span class="toc-card__current" id="toc-current"></span>
+        <span class="toc-card__pct num" id="toc-pct">0%</span>
+        <span class="toc-card__chevron" aria-hidden="true"><%- partial('_partial/icon', { name: 'chevron-right' }) %></span>
+      </button>
+      <div class="toc-card__meter" aria-hidden="true"><span id="toc-meter-bar"></span></div>
+      <div class="toc-card__scroll" id="toc"><%- tocHtml %></div>
+    </div>
+  </nav>
+</aside>

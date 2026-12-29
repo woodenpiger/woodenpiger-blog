@@ -1,0 +1,10 @@
+<article class="article-sheet crystal-glass reading-glass" data-reveal style="--ri: 0">
+  <div class="glass-inner">
+    <header class="article-head">
+      <h1 class="article-title"><%= page.title %></h1>
+      <% if (page.subtitle) { %><p class="muted"><%= page.subtitle %></p><% } %>
+    </header>
+    <div class="prose"><%- page.content %></div>
+  </div>
+</article>
+<% if (page.comments) { %><%- partial('_partial/comments') %><% } %>

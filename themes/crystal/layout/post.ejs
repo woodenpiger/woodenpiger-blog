@@ -1,0 +1,135 @@
+<%
+  var permalink = page.permalink || '';
+  var displayPermalink = permalink;
+  try { displayPermalink = decodeURI(permalink); } catch (e) {}
+  var authorName = (theme.profile && theme.profile.name) || config.author;
+%>
+<article class="article-sheet crystal-glass reading-glass" itemscope itemtype="https://schema.org/BlogPosting" data-reveal style="--ri: 0">
+  <div class="glass-inner">
+    <header class="article-head">
+      <div class="post-glass__meta">
+        <% if (page.categories && page.categories.length) { page.categories.each(function (c) { %>
+          <a class="chip chip--accent" href="<%- url_for(c.path) %>"><%= c.name %></a>
+        <% }) } %>
+      </div>
+      <h1 class="article-title" itemprop="headline"><%= page.title %></h1>
+      <div class="article-meta">
+        <span><%- partial('_partial/icon', { name: 'calendar' }) %><time datetime="<%= date_xml(page.date) %>"><%= date(page.date, config.date_format) %></time></span>
+        <% if (page.updated && date(page.updated, 'YYYYMMDD') !== date(page.date, 'YYYYMMDD')) { %>
+        <span><%- partial('_partial/icon', { name: 'clock' }) %><%= __('updated') %> <%= date(page.updated, config.date_format) %></span>
+        <% } %>
+        <% if (theme.post && theme.post.word_count) { %><span><%- partial('_partial/icon', { name: 'file' }) %><%= crystal_words(page.content) %> <%= __('words') %></span><% } %>
+        <% if (theme.post && theme.post.reading_time) { %><span><%- partial('_partial/icon', { name: 'clock' }) %><%= crystal_read_min(page.content) %> <%= __('min_read') %></span><% } %>
+        <% if (theme.counter && theme.counter.enable && theme.counter.post_pv !== false) { %><span class="article-meta__pv"><%- partial('_partial/icon', { name: 'eye' }) %><span id="busuanzi_value_page_pv" data-post-pv="<%- url_for(page.path) %>">—</span> 次阅读</span><% } %>
+      </div>
+    </header>
+
+    <div class="prose" id="prose" itemprop="articleBody">
+      <%- page.content %>
+    </div>
+
+    <% if (page.tags && page.tags.length) { %>
+    <div class="article-tags">
+      <% page.tags.each(function (t) { %><a class="chip" href="<%- url_for(t.path) %>">#<%= t.name %></a><% }) %>
+    </div>
+    <% } %>
+
+    <% if (theme.post && theme.post.copyright && page.copyright !== false) { %>
+    <div class="article-copy glass-inset">
+      <p><b><%= __('copyright_author') %>：</b><%= page.author || authorName %></p>
+      <p><b><%= __('copyright_link') %>：</b><a href="<%= permalink %>"><%= displayPermalink %></a></p>
+      <p><b><%= __('copyright_license') %>：</b><%= __('copyright_text') %></p>
+    </div>
+    <% } %>
+  </div>
+</article>
+
+<section class="post-author-card" aria-label="关于作者" data-reveal>
+  <div class="post-author-card__main">
+    <a class="avatar-ring post-author-card__avatar" href="<%- url_for('/') %>" aria-label="<%= authorName %>">
+      <img src="<%- url_for(crystal_avatar()) %>" alt="<%= authorName %>" width="54" height="54" decoding="async">
+      <span class="avatar-dot" aria-hidden="true"></span>
+    </a>
+    <div class="post-author-card__info">
+      <div class="profile-id__row">
+        <p class="profile-name"><%= authorName %></p>
+        <% if (theme.profile && theme.profile.status) { %>
+        <span class="profile-status">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span><%= theme.profile.status %></span>
+        </span>
+        <% } %>
+        <% if (theme.profile && (theme.profile.handle || theme.profile.location)) { %>
+        <span class="post-author-card__meta">
+          <%= [theme.profile.handle, theme.profile.location].filter(Boolean).join(' · ') %>
+        </span>
+        <% } %>
+      </div>
+      <% if (theme.profile && theme.profile.bio) { %>
+      <p class="post-author-card__bio"><%= theme.profile.bio %></p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="post-author-card__side">
+    <div class="profile-stats post-author-card__stats">
+      <a href="<%- url_for(config.archive_dir + '/') %>"><b><%= site.posts.length %></b><span><%= __('stat_posts') %></span></a>
+      <a href="<%- url_for(config.category_dir + '/') %>"><b><%= site.categories.length %></b><span><%= __('stat_categories') %></span></a>
+      <a href="<%- url_for(config.tag_dir + '/') %>"><b><%= site.tags.length %></b><span><%= __('stat_tags') %></span></a>
+    </div>
+    <% if (theme.profile && theme.profile.social && theme.profile.social.length) { %>
+    <div class="post-author-card__social">
+      <%- partial('_partial/social-links') %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<% if (page.prev || page.next) { %>
+<nav class="post-nav" aria-label="相邻文章">
+  <% if (page.prev) { %>
+  <a class="post-nav__card crystal-glass crystal-interactive" href="<%- url_for(page.prev.path) %>" rel="prev">
+    <span class="post-nav__label glass-inner"><%- partial('_partial/icon', { name: 'chevron-left' }) %><%= __('prev_post') %></span>
+    <span class="post-nav__title glass-inner"><%= page.prev.title %></span>
+  </a>
+  <% } else { %><span></span><% } %>
+  <% if (page.next) { %>
+  <a class="post-nav__card post-nav__card--next crystal-glass crystal-interactive" href="<%- url_for(page.next.path) %>" rel="next">
+    <span class="post-nav__label glass-inner"><%= __('next_post') %><%- partial('_partial/icon', { name: 'chevron-right' }) %></span>
+    <span class="post-nav__title glass-inner"><%= page.next.title %></span>
+  </a>
+  <% } %>
+</nav>
+<% } %>
+
+<%
+  var relatedPosts = (theme.post && theme.post.related !== false && typeof crystal_related_posts === 'function')
+    ? crystal_related_posts(page, theme.post.related_count || 3)
+    : [];
+%>
+<% if (relatedPosts.length) { %>
+<section class="related-posts" aria-labelledby="related-posts-title" data-reveal>
+  <div class="related-posts__head">
+    <h2 class="related-posts__title" id="related-posts-title"><%= __('related_posts') %></h2>
+  </div>
+  <div class="related-posts__grid">
+    <% relatedPosts.forEach(function (rp) { var rcat = crystal_first_cat(rp); %>
+    <article class="related-card crystal-glass crystal-interactive">
+      <span class="post-glass__caustic" aria-hidden="true"></span>
+      <div class="glass-inner">
+        <div class="related-card__meta">
+          <% if (rcat) { %><a class="chip chip--accent" href="<%- url_for(rcat.path) %>"><%= rcat.name %></a><% } %>
+          <time datetime="<%= date_xml(rp.date) %>"><%= date(rp.date, config.date_format) %></time>
+        </div>
+        <h3 class="related-card__title">
+          <a class="card-link" href="<%- url_for(rp.path) %>"><%= rp.title %></a>
+        </h3>
+        <p class="related-card__excerpt"><%= crystal_excerpt(rp, 54) %></p>
+      </div>
+    </article>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (page.comments !== false) { %><%- partial('_partial/comments') %><% } %>

@@ -1,0 +1,52 @@
+<%
+  var gameUrl = page.game_url || '/games/mc3d/index.html';
+%>
+<header class="stream-bar crystal-glass">
+  <div class="stream-bar__inner glass-inner">
+    <div class="stream-bar__top play-head">
+      <div class="stream-bar__title">
+        <h1><%= page.title || __('menu.play') %></h1>
+        <span><%= page.subtitle || page.description || __('play_desc') %></span>
+      </div>
+      <div class="play-actions">
+        <button type="button" class="tool-btn hit-48" data-action="play-fullscreen"
+                data-label-enter="<%= __('play_fullscreen') %>"
+                data-label-exit="<%= __('play_exit_fullscreen') %>">
+          <%- partial('_partial/icon', { name: 'maximize' }) %>
+          <span><%= __('play_fullscreen') %></span>
+        </button>
+        <a class="tool-btn hit-48" href="<%- url_for(gameUrl) %>" target="_blank" rel="noopener">
+          <%- partial('_partial/icon', { name: 'external' }) %>
+          <span><%= __('play_new_tab') %></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="play-stage crystal-surface" aria-label="<%= page.title || __('menu.play') %>">
+  <div class="play-stage__inner">
+    <div class="play-frame-wrap" id="play-frame-wrap">
+      <iframe
+        class="play-frame"
+        id="play-frame"
+        src="<%- url_for(gameUrl) %>"
+        title="<%= page.title || __('menu.play') %>"
+        allow="fullscreen"
+        allowfullscreen
+        loading="eager"
+      ></iframe>
+    </div>
+
+    <div class="play-bar">
+      <p class="play-bar__hint">
+        <span class="hint-desktop">拖拽旋转视角 · 滚轮缩放 · 点击画布后按 <kbd>1</kbd>–<kbd>9</kbd> 切动作 / <kbd>R</kbd> 开关旋转 · 拖入 64×64 PNG 即可换皮肤</span>
+        <span class="hint-mobile">单指拖拽旋转 · 双指捏合缩放 · 点下方切动作或右上角「设置」换皮肤</span>
+      </p>
+      <button type="button" class="tool-btn hit-48" data-action="play-reload">
+        <%- partial('_partial/icon', { name: 'refresh' }) %>
+        <span><%= __('play_reload') %></span>
+      </button>
+    </div>
+  </div>
+</section>

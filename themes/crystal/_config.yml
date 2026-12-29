@@ -1,0 +1,121 @@
+# ==============================================================
+#  Crystal —— 黑洞深空 / 纯白液态玻璃双主题 Hexo 个人博客主题
+#  布局：左栏个人核心信息 + 右栏博客文章流
+# ==============================================================
+
+# 默认主主题（dark = 黑洞深空 | light = 地球浅色；访客手动切换后会记住偏好）
+default_theme: dark
+
+# 品牌点缀色（浅色背景上的清透蓝）
+accent: '#0071e3'
+
+# --------------------------------------------------------------
+# 开屏介绍横幅：深海 3D 粒子线条海星 + 屏幕边缘从下到上流光揭幕
+# --------------------------------------------------------------
+intro:
+  enable: true
+  home_only: true
+  # 设为 true 则同一浏览器会话只播放一次；false 每次刷新首页都会播放
+  once_per_session: true
+  title: ''
+  tagline: ''
+  char_delay: 55
+  # 停留等待时间（单位 ms，让粒子海星多展示一会儿再触发边缘流光进入博客）
+  hold: 450
+  show_skip: true
+
+# --------------------------------------------------------------
+# 左栏个人核心信息
+# --------------------------------------------------------------
+profile:
+  # 站点统一头像源（修改此处会同步更新侧边栏、移动端顶栏、开屏徽标、浏览器标签图标、Apple Touch 图标与默认社交分享图）
+  avatar: /images/avatar.png
+  name: WoodenPiger
+  handle: '@woodenpiger'
+  status: '折腾中'
+  location: 'owo24.com · 个人技术博客'
+  bio: '主要记录 AI 编程工具（Claude Code / Codex / OpenCode）实战、开发环境工作流，以及 Linux 服务器与自建服务的折腾过程。'
+  social:
+    - { name: GitHub, url: 'https://github.com/woodenpiger', icon: github }
+    - { name: X, url: 'https://x.com/WWwklw', icon: x }
+    - { name: Email, url: 'mailto:3615825554@qq.com', icon: mail }
+
+# 左栏导航菜单
+menu:
+  home: { path: /, icon: home }
+  archives: { path: /archives/, icon: archive }
+  categories: { path: /categories/, icon: folder }
+  tags: { path: /tags/, icon: tag }
+  play: { path: /play/, icon: gamepad }
+  about: { path: /about/, icon: user }
+  alien_booster: { path: /alien-booster/, icon: alien-booster }
+
+# --------------------------------------------------------------
+# 文章列表与文章详情
+# --------------------------------------------------------------
+excerpt_length: 76
+
+post:
+  toc: true
+  toc_depth: 3
+  reading_time: true
+  word_count: true
+  wpm: 320
+  copyright: true
+  copy_code: true
+  lightbox: true
+  related: true
+  related_count: 3
+
+# --------------------------------------------------------------
+# 液态玻璃与 CSS 特效开关
+# --------------------------------------------------------------
+glass:
+  # Chromium 桌面端实验性 SVG feDisplacementMap 折射（默认关闭以避免 Skia GPU 管线假死，由纯 CSS 5 层液态玻璃提供 144fps 顺滑体验）
+  liquid_lens: false
+  # 卡片指针 3D 光学微倾与镜面高光追踪
+  tilt_glint: true
+
+# --------------------------------------------------------------
+# 本地搜索（零依赖，自动生成 /search.json）
+# --------------------------------------------------------------
+search:
+  enable: true
+  path: search.json
+  content_length: 4000
+
+# --------------------------------------------------------------
+# 评论系统（可选 giscus | waline）
+# --------------------------------------------------------------
+comments:
+  enable: true
+  provider: giscus
+  giscus:
+    repo: 'woodenpiger/woodenpiger-blog'
+    repo_id: 'R_kgDOSBWayg'
+    category: Announcements
+    category_id: 'DIC_kwDOSBWays4C648n'
+    mapping: pathname
+    reactions_enabled: '1'
+    input_position: bottom
+    lang: zh-CN
+  waline:
+    server_url: ''
+    lang: zh-CN
+
+footer:
+  since: 2026
+  beian: ''
+  powered: true
+
+# --------------------------------------------------------------
+# 人流量统计（全站 UV/PV 读取 Cloudflare 定时快照；单篇阅读量走 Vercount API）
+# --------------------------------------------------------------
+counter:
+  enable: true
+  snapshot_url: /data/cloudflare-traffic.json
+  post_pv: true
+  vercount_api: https://events.vercount.one/api/v2/log
+
+# 留空默认自动跟随 profile.avatar；仅在需要单独覆盖浏览器图标时填写
+favicon: ''

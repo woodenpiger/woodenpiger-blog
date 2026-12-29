@@ -1,0 +1,47 @@
+<%
+  var cat = crystal_first_cat(post);
+  var catNames = [];
+  if (post.categories && post.categories.length) {
+    post.categories.each(function (c) { catNames.push(c.name); });
+  }
+  var isFirst = (typeof firstCard !== 'undefined') && !!firstCard;
+  var ri = (typeof index !== 'undefined') ? index : 0;
+  var excerpt = crystal_excerpt(post, theme.excerpt_length || 76);
+%>
+<article class="post-glass crystal-glass crystal-interactive"
+         data-category="<%= cat ? cat.name : '' %>"
+         data-categories="<%= JSON.stringify(catNames) %>"
+         <%- isFirst ? 'data-liquid-lens data-liquid-bezel="16" data-liquid-scale="14" data-liquid-blur="18" data-liquid-saturate="115" data-liquid-brightness="1.04"' : '' %>
+         data-reveal style="--ri: <%= ri %>">
+  <span class="post-glass__caustic" aria-hidden="true"></span>
+  <div class="glass-inner">
+    <div class="post-glass__top">
+      <div class="post-glass__meta">
+        <% if (post.sticky) { %><span class="post-glass__badge"><%= __('pinned') %></span><% } %>
+        <% if (cat) { %><a class="chip chip--accent" href="<%- url_for(cat.path) %>"><%= cat.name %></a><% } %>
+        <time class="post-glass__date" datetime="<%= date_xml(post.date) %>"><%= date(post.date, config.date_format) %></time>
+      </div>
+      <% if (theme.post && theme.post.reading_time) { %>
+      <span class="post-glass__readtime num"><%= crystal_read_min(post.content) %> <%= __('min_read') %></span>
+      <% } %>
+    </div>
+
+    <h2 class="post-glass__title">
+      <a class="card-link" href="<%- url_for(post.path) %>"><%= post.title %></a>
+    </h2>
+
+    <p class="post-glass__excerpt"><%= excerpt %></p>
+
+    <div class="post-glass__foot">
+      <div class="post-glass__tags">
+        <% if (post.tags) post.tags.limit(2).each(function (t) { %>
+        <a class="chip" href="<%- url_for(t.path) %>">#<%= t.name %></a>
+        <% }) %>
+      </div>
+      <span class="post-glass__read" aria-hidden="true">
+        <span><%= __('read_more') %></span>
+        <%- partial('_partial/icon', { name: 'arrow-right' }) %>
+      </span>
+    </div>
+  </div>
+</article>

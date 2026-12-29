@@ -1,0 +1,73 @@
+<%
+  var profile = theme.profile || {};
+  var name = profile.name || config.author;
+%>
+<aside class="left-rail" id="left-rail" aria-label="博主信息与导航">
+  <!-- 个人主要信息：紧凑浅黑实底卡 + 深黑外框（常驻侧栏不设 data-reveal，切页零空白闪烁） -->
+  <section class="profile-card">
+    <div class="profile-head">
+      <a class="avatar-ring" href="<%- url_for('/') %>" aria-label="<%= name %>">
+        <img src="<%- url_for(crystal_avatar()) %>" alt="<%= name %>" width="44" height="44" decoding="async">
+        <span class="avatar-dot" aria-hidden="true"></span>
+      </a>
+      <div class="profile-id">
+        <div class="profile-id__row">
+          <p class="profile-name"><%= name %></p>
+          <% if (profile.status) { %>
+          <span class="profile-status">
+            <span class="status-pulse" aria-hidden="true"></span>
+            <span><%= profile.status %></span>
+          </span>
+          <% } %>
+        </div>
+        <% if (profile.handle) { %><p class="profile-handle"><%= profile.handle %></p><% } %>
+        <% if (profile.location) { %><p class="profile-location"><%= profile.location %></p><% } %>
+      </div>
+    </div>
+
+    <% if (profile.bio) { %><p class="profile-bio"><%= profile.bio %></p><% } %>
+
+    <div class="profile-stats">
+      <a href="<%- url_for(config.archive_dir + '/') %>"><b><%= site.posts.length %></b><span><%= __('stat_posts') %></span></a>
+      <a href="<%- url_for(config.category_dir + '/') %>"><b><%= site.categories.length %></b><span><%= __('stat_categories') %></span></a>
+      <a href="<%- url_for(config.tag_dir + '/') %>"><b><%= site.tags.length %></b><span><%= __('stat_tags') %></span></a>
+    </div>
+
+    <div class="profile-tools">
+      <% if (theme.search && theme.search.enable) { %>
+      <button type="button" class="tool-btn tool-btn--grow hit-48" data-action="search" aria-label="<%= __('search') %>" title="<%= __('search') %> (Ctrl K)">
+        <%- partial('_partial/icon', { name: 'search' }) %>
+        <span><%= __('search') %></span>
+      </button>
+      <% } %>
+
+      <%- partial('_partial/social-links') %>
+    </div>
+
+    <!-- 动态地球 ⇄ 黑洞主题切换栏 -->
+    <% var isDarkDefault = !(theme.default_theme === 'light' && page.layout !== 'alien-booster'); %>
+    <div class="profile-theme-bar">
+      <div class="profile-theme-bar__label">
+        <span class="profile-theme-bar__name" data-theme-label><%= isDarkDefault ? '黑洞深空' : '地球浅色' %></span>
+        <span class="profile-theme-bar__sub" data-theme-sub translate="no"><%= isDarkDefault ? 'BLACK HOLE · DARK' : 'EARTH · LIGHT' %></span>
+      </div>
+      <%- partial('_partial/theme-toggle', { isCompact: false }) %>
+    </div>
+  </section>
+
+  <!-- 左栏液态玻璃垂直导航 -->
+  <nav class="rail-nav-card crystal-glass" aria-label="博客导航">
+    <div class="glass-inner">
+      <div class="rail-nav" id="rail-nav">
+        <span class="rail-nav__pill" aria-hidden="true"></span>
+        <% crystal_menu_items().forEach(function (m) { %>
+        <a class="rail-nav__link<%= m.active ? ' is-active' : '' %>" href="<%- url_for(m.href) %>"<%- m.active ? ' aria-current="page"' : '' %>>
+          <%- partial('_partial/icon', { name: m.icon }) %>
+          <span><%= __('menu.' + m.key) %></span>
+          <% if (m.count !== '') { %><span class="rail-nav__count"><%= m.count %></span><% } %>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+  </nav>
+</aside>

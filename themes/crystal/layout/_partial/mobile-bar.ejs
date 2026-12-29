@@ -1,0 +1,18 @@
+<header class="mobile-bar crystal-lens" data-liquid-lens data-liquid-bezel="18" data-liquid-scale="18" data-liquid-blur="10" data-liquid-saturate="115" data-liquid-brightness="1.04">
+  <a class="mobile-bar__brand" href="<%- url_for('/') %>">
+    <img src="<%- url_for(crystal_avatar()) %>" alt="" width="32" height="32" decoding="async">
+    <span><%= config.title %></span>
+  </a>
+  <div class="mobile-bar__actions">
+    <%- partial('_partial/theme-toggle', { isCompact: true }) %>
+    <% if (theme.search && theme.search.enable) { %>
+    <button type="button" class="tool-btn tool-btn--icon hit-48" data-action="search" aria-label="<%= __('search') %>">
+      <%- partial('_partial/icon', { name: 'search' }) %>
+    </button>
+    <% } %>
+    <button type="button" class="tool-btn tool-btn--icon hit-48" data-action="rail-toggle" aria-label="<%= __('open_menu') %>" aria-expanded="false" aria-controls="left-rail">
+      <span class="menu-toggle__icon menu-toggle__icon--open" aria-hidden="true"><%- partial('_partial/icon', { name: 'menu' }) %></span>
+      <span class="menu-toggle__icon menu-toggle__icon--close" aria-hidden="true"><%- partial('_partial/icon', { name: 'close' }) %></span>
+    </button>
+  </div>
+</header>

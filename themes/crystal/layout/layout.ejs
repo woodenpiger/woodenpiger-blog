@@ -1,0 +1,100 @@
+<%
+  var defaultTheme = (theme.default_theme === 'light' && page.layout !== 'alien-booster') ? 'light' : 'dark';
+%>
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>" data-theme="<%= defaultTheme %>">
+<head>
+<%- partial('_partial/head') %>
+</head>
+<%
+  var bodyClass = is_home() ? 'page-home' : is_post() ? 'page-post' : (is_archive() || is_category() || is_tag()) ? 'page-archive' : 'page-' + (page.layout || 'page');
+  var introHere = crystal_intro_here();
+  var useLiquidLens = !!(theme.glass && theme.glass.liquid_lens && page.layout !== 'about-card' && page.layout !== 'play' && page.layout !== 'alien-booster');
+  var showToc = is_post() && theme.post && theme.post.toc && page.toc !== false;
+  var tocHtml = showToc ? toc(page.content, { list_number: false, max_depth: theme.post.toc_depth || 3 }) : '';
+  var hasRightToc = !!(showToc && tocHtml);
+%>
+<body class="<%= bodyClass %>">
+  <a class="skip-link" href="#main"><%= __('skip_to_content') %></a>
+
+  <% if (page.layout === 'alien-booster') { %>
+  <!-- 全视口无边界真实外太空画布（广义相对论卡冈图雅黑洞 + 真实银河星等星场 + 3D 星辰粒子） -->
+  <div class="cosmos-viewport" id="cosmos-viewport" aria-hidden="true">
+    <canvas class="cosmos-canvas" id="cosmos-canvas"></canvas>
+    <div class="cosmos-vignette"></div>
+  </div>
+  <% } else { %>
+  <!-- 纯白光学焦散画布：为前方所有液态玻璃卡片提供真实可折射线条与清透柔光 -->
+  <div class="light-canvas" aria-hidden="true">
+    <span class="light-canvas__beam b1"></span>
+    <span class="light-canvas__beam b2"></span>
+    <span class="light-canvas__beam b3"></span>
+    <div class="light-canvas__dots"></div>
+    <canvas class="light-canvas__particles" id="light-canvas-particles" aria-hidden="true"></canvas>
+    <svg class="light-canvas__svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <circle cx="240" cy="240" r="290" stroke="rgba(0,113,227,0.12)" stroke-width="1"/>
+      <circle cx="240" cy="240" r="190" stroke="rgba(15,23,42,0.06)" stroke-width="1" stroke-dasharray="4 8"/>
+      <circle cx="1160" cy="620" r="340" stroke="rgba(56,189,248,0.13)" stroke-width="1"/>
+      <circle cx="1160" cy="620" r="210" stroke="rgba(15,23,42,0.05)" stroke-width="1"/>
+      <line x1="0" y1="680" x2="1440" y2="180" stroke="rgba(0,113,227,0.08)" stroke-width="1"/>
+      <line x1="0" y1="740" x2="1440" y2="240" stroke="rgba(15,23,42,0.045)" stroke-width="1"/>
+    </svg>
+  </div>
+  <% } %>
+
+  <% if (useLiquidLens) { %><%- partial('_partial/svg-defs') %><% } %>
+  <% if (introHere) { %><%- partial('_partial/intro') %><% } %>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
+
+  <% if (is_post()) { %>
+    <%- partial('_partial/post-topbar') %>
+  <% } else { %>
+    <%- partial('_partial/mobile-bar') %>
+  <% } %>
+
+  <div class="blog-shell<%= is_post() ? (hasRightToc ? ' blog-shell--post blog-shell--post-toc' : ' blog-shell--post') : '' %>">
+    <% if (!is_post()) { %><%- partial('_partial/left-rail') %><% } %>
+
+    <main id="main" class="blog-main" tabindex="-1">
+      <%- body %>
+      <%- partial('_partial/footer') %>
+    </main>
+
+    <% if (hasRightToc) { %><%- partial('_partial/right-toc', { tocHtml: tocHtml }) %><% } %>
+  </div>
+
+  <% if (theme.search && theme.search.enable) { %><%- partial('_partial/search') %><% } %>
+  <% if (!(theme.post && theme.post.lightbox === false) && page.layout !== 'alien-booster' && page.layout !== 'about-card' && page.layout !== 'play') { %><%- partial('_partial/lightbox') %><% } %>
+
+  <div class="toast" id="crystal-toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast__dot" aria-hidden="true"></span>
+    <span class="toast__text"></span>
+  </div>
+
+  <% if (hasRightToc) { %>
+  <button class="mobile-toc-fab crystal-glass" id="mobile-toc-fab" type="button" aria-label="<%= __('toc') %>" title="<%= __('toc') %>" aria-expanded="false" aria-controls="right-toc">
+    <span class="menu-toggle__icon menu-toggle__icon--open glass-inner" aria-hidden="true"><%- partial('_partial/icon', { name: 'file' }) %></span>
+    <span class="menu-toggle__icon menu-toggle__icon--close glass-inner" aria-hidden="true"><%- partial('_partial/icon', { name: 'close' }) %></span>
+  </button>
+  <% } %>
+
+  <button class="to-top crystal-glass" type="button" aria-label="<%= __('back_to_top') %>" title="<%= __('back_to_top') %>">
+    <span class="to-top__inner glass-inner">
+      <%- partial('_partial/icon', { name: 'arrow-up' }) %>
+      <span class="to-top__bar" aria-hidden="true"><i></i></span>
+    </span>
+  </button>
+
+  <% if (useLiquidLens) { %>
+  <script src="<%- url_for('/js/liquid-lens.js') %>" defer></script>
+  <% } %>
+  <% if (introHere) { %>
+  <script src="<%- url_for('/js/intro-starfish.js') %>" defer></script>
+  <% } %>
+  <% if (page.layout === 'alien-booster') { %>
+  <script src="<%- url_for('/js/alien-booster.js') %>" defer></script>
+  <% } %>
+  <script src="<%- url_for('/js/crystal.js') %>" defer onerror="window.__crystalFallback&&window.__crystalFallback()"></script>
+</body>
+</html>

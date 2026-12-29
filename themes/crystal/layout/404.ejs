@@ -1,0 +1,13 @@
+<section class="not-found crystal-lens" data-liquid-lens data-liquid-saturate="115" data-liquid-brightness="1.04">
+  <div class="glass-inner">
+    <p class="not-found__code num">404</p>
+    <h1><%= page.title || __('page_not_found') %></h1>
+    <div class="prose" style="margin: 12px auto 22px"><%- page.content %></div>
+    <div class="not-found__actions">
+      <a class="btn btn-primary" href="<%- url_for('/') %>"><%= __('back_home') %></a>
+      <% if (theme.search && theme.search.enable) { %>
+      <button type="button" class="btn btn-ghost" data-action="search"><%= __('search') %> <kbd data-kbd-search>Ctrl K</kbd></button>
+      <% } %>
+    </div>
+  </div>
+</section>

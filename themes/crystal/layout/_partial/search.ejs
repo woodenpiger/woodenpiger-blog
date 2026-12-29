@@ -1,0 +1,21 @@
+<dialog class="ui-dialog ui-dialog-center search-dialog" id="search-dialog" closedby="any" aria-label="<%= __('search') %>">
+  <div class="search-panel crystal-lens">
+    <div class="search__bar">
+      <%- partial('_partial/icon', { name: 'search' }) %>
+      <input class="search__input" id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false"
+             placeholder="<%= __('search_placeholder') %>" aria-controls="search-results">
+      <button type="button" class="search__close hit-48" data-action="search-close" aria-label="<%= __('close') %>">
+        <kbd class="search__close-kbd" aria-hidden="true">Esc</kbd>
+        <span class="search__close-icon" aria-hidden="true"><%- partial('_partial/icon', { name: 'close' }) %></span>
+      </button>
+    </div>
+    <div class="search__results" id="search-results" role="listbox" aria-live="polite">
+      <p class="search__state"><%= __('search_hint') %></p>
+    </div>
+    <div class="search__foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> <%= __('kbd_select') %></span>
+      <span><kbd>↵</kbd> <%= __('kbd_open') %></span>
+      <span><kbd data-kbd-mod>Ctrl</kbd><kbd>K</kbd> <%= __('kbd_invoke') %></span>
+    </div>
+  </div>
+</dialog>

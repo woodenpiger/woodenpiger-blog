@@ -1,29 +1,5 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-
-# Dependencies
-node_modules
-
-# Generated files
-public
-.deploy
-.deploy_git
-
-# Database
+﻿node_modules/
+public/
 db.json
-
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# IDE
-.vscode
-.idea
-*.swp
-*.swo
-
-# Backup
-_backup
+.deploy*/
+*.log

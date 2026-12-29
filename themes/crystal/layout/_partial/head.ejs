@@ -1,0 +1,223 @@
+<%
+  var introHere = crystal_intro_here();
+  var desc = page.description || (is_post() ? crystal_excerpt(page, 140) : '') || config.description || '';
+  var avatarPath = crystal_avatar();
+  var faviconPath = crystal_favicon();
+  var faviconType = crystal_image_mime(faviconPath);
+  var hasPageImage = !!((page.photos && page.photos.length) || (page.content && /<img\b/i.test(page.content)));
+  var ogOptions = { description: desc };
+  if (!hasPageImage && avatarPath) ogOptions.image = url_for(avatarPath);
+  var canonicalBase = String(config.url || '').replace(/\/+$/, '');
+  var canonicalRel = String(page.path || '').replace(/(^|\/)index\.html$/, '$1').replace(/^\/+/, '');
+  var canonicalUrl = canonicalBase ? (canonicalBase + '/' + canonicalRel) : '';
+  var cfg = {
+    search: theme.search && theme.search.enable ? url_for(theme.search.path || 'search.json') : null,
+    postsIndex: url_for('posts-index.json'),
+    intro: introHere ? { once: !!theme.intro.once_per_session } : null,
+    tilt: !!(theme.glass && theme.glass.tilt_glint),
+    readingTime: !!(theme.post && theme.post.reading_time),
+    copyCode: !(theme.post && theme.post.copy_code === false),
+    lightbox: !(theme.post && theme.post.lightbox === false),
+    counter: (theme.counter && theme.counter.enable) ? {
+      snapshotUrl: url_for(theme.counter.snapshot_url || '/data/cloudflare-traffic.json'),
+      postPv: theme.counter.post_pv !== false,
+      vercountApi: theme.counter.vercount_api || 'https://events.vercount.one/api/v2/log'
+    } : null,
+    i18n: {
+      copy: __('copy'),
+      copied: __('copied'),
+      codeCopied: __('code_copied'),
+      pinned: __('pinned'),
+      minRead: __('min_read'),
+      readMore: __('read_more'),
+      zoomImage: __('zoom_image'),
+      close: __('close'),
+      searchEmpty: __('search_empty'),
+      searchHint: __('search_hint'),
+      searchLoading: __('search_loading'),
+      searchError: __('search_error'),
+      expandAll: __('expand_all'),
+      collapse: __('collapse'),
+      postsUnit: __('posts'),
+      allPostsLabel: __('all_posts_label'),
+      catPostsLabel: __('cat_posts_label'),
+      playReloaded: __('play_reloaded'),
+      playFsUnsupported: __('play_fs_unsupported')
+    }
+  };
+%>
+<%
+  var defaultTheme = (theme.default_theme === 'light' && page.layout !== 'alien-booster') ? 'light' : 'dark';
+  var defaultThemeColor = page.layout === 'alien-booster' ? '#04060d' : (defaultTheme === 'dark' ? '#0b0b0d' : '#ffffff');
+%>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= crystal_page_title() %></title>
+<meta name="description" content="<%= desc %>">
+<% if (config.keywords) { %><meta name="keywords" content="<%= config.keywords %>"><% } %>
+<meta name="author" content="<%= config.author %>">
+<meta name="theme-color" id="meta-theme-color" content="<%= defaultThemeColor %>">
+<meta name="color-scheme" id="meta-color-scheme" content="<%= defaultTheme === 'dark' ? 'dark light' : 'light dark' %>">
+<% if (page.layout === '404') { %><meta name="robots" content="noindex, nofollow"><% } %>
+<% if (canonicalUrl && page.layout !== '404') { %><link rel="canonical" href="<%= canonicalUrl %>"><% } %>
+<%- open_graph(ogOptions).replace(/<meta name="description"[^>]*>\s*/i, '') %>
+<link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%- url_for('/atom.xml') %>">
+<link rel="icon" href="<%- url_for(faviconPath) %>"<% if (faviconType) { %> type="<%= faviconType %>"<% } %>>
+<link rel="apple-touch-icon" href="<%- url_for(faviconPath) %>">
+
+<script>
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+
+    // 无闪烁初始化全站主题（默认以黑洞深空为主主题；访客手动切换后记住偏好）
+    var defaultTheme = '<%= defaultTheme %>';
+    function syncThemeEarly() {
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('crystal-theme'); } catch (e) {}
+      var activeTheme = (savedTheme === 'dark' || savedTheme === 'light') ? savedTheme : defaultTheme;
+      d.setAttribute('data-theme', activeTheme);
+      var mc = document.getElementById('meta-theme-color');
+      if (mc) mc.setAttribute('content', activeTheme === 'dark' ? '<%= page.layout === "alien-booster" ? "#04060d" : "#0b0b0d" %>' : '#ffffff');
+      var mcs = document.getElementById('meta-color-scheme');
+      if (mcs) mcs.setAttribute('content', activeTheme);
+    }
+    syncThemeEarly();
+
+    var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+    d.dataset.platform = /mac|iphone|ipad|ipod/i.test(plat) ? 'mac' : 'win';
+
+    var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduceTrans = window.matchMedia && matchMedia('(prefers-reduced-transparency: reduce)').matches;
+    var lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2;
+    var lowMem = navigator.deviceMemory && navigator.deviceMemory <= 2;
+    if (reduceTrans || lowCpu || lowMem) d.setAttribute('data-perf', 'lite');
+
+    // 同源站内切换 / 预渲染激活：立即可见主内容，彻底消除 View Transition 期间的空白闪现与二次淡入卡顿
+    var isInternalNav = false;
+    try {
+      isInternalNav = !!document.referrer && new URL(document.referrer).origin === location.origin;
+    } catch (e) {}
+    if (isInternalNav || document.prerendering) {
+      d.classList.add('is-fast-nav');
+    }
+
+    // 尽早注册 pagereveal / prerenderingchange，保障预渲染切页前主题同步且转场零掉帧
+    window.addEventListener('pagereveal', function (e) {
+      syncThemeEarly();
+      if (e.viewTransition) {
+        d.classList.add('is-vt-nav');
+        window.__crystalActiveVT = e.viewTransition;
+        e.viewTransition.finished.finally(function () {
+          d.classList.remove('is-vt-nav');
+          if (window.__crystalActiveVT === e.viewTransition) window.__crystalActiveVT = null;
+        });
+      }
+    });
+    document.addEventListener('prerenderingchange', function () {
+      syncThemeEarly();
+      d.classList.add('is-fast-nav');
+    });
+
+    <% if (introHere) { %>
+    var played = false;
+    try { played = <%= theme.intro.once_per_session ? 'true' : 'false' %> && sessionStorage.getItem('crystal-intro') === '1'; } catch (e) {}
+    if (!played && !isInternalNav && !document.prerendering && !reduceMotion) d.classList.add('has-intro');
+    <% } %>
+
+    // JS 加载失败或异常时的硬兜底：解除开屏遮罩并立即显示全部内容
+    window.__crystalBooted = false;
+    window.__crystalFallback = function () {
+      d.classList.remove('has-intro');
+      d.classList.remove('js');
+      var introEl = document.getElementById('intro');
+      if (introEl) introEl.style.display = 'none';
+    };
+    setTimeout(function () {
+      if (!window.__crystalBooted) window.__crystalFallback();
+    }, 3200);
+  })();
+  window.CRYSTAL = <%- crystal_safe_json(cfg) %>;
+</script>
+
+<!-- Speculation Rules：全端轻量 HTML 预取（零 JS/GPU 争抢，点击即秒开）；仅桌面精细指针追加悬停预渲染 -->
+<script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "selector_matches": ".rail-nav__link, .post-topbar__link" },
+          { "not": { "href_matches": "/*\\.*" } },
+          { "not": { "selector_matches": "[download], [target='_blank']" } }
+        ]
+      },
+      "eagerness": "eager"
+    },
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/*\\.*" } },
+          { "not": { "selector_matches": "[download], [target='_blank']" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+<script>
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && window.matchMedia && matchMedia('(min-width: 961px) and (pointer: fine)').matches) {
+    var sr = document.createElement('script');
+    sr.type = 'speculationrules';
+    sr.textContent = JSON.stringify({
+      prerender: [{
+        where: {
+          and: [
+            { href_matches: '/*' },
+            { not: { href_matches: '/alien-booster' } },
+            { not: { href_matches: '/alien-booster/*' } },
+            { not: { href_matches: '/about' } },
+            { not: { href_matches: '/about/*' } },
+            { not: { href_matches: '/play' } },
+            { not: { href_matches: '/play/*' } },
+            { not: { href_matches: '/*\\.*' } },
+            { not: { selector_matches: "[download], [target='_blank']" } }
+          ]
+        },
+        eagerness: 'moderate'
+      }]
+    });
+    document.head.appendChild(sr);
+  }
+</script>
+
+<link rel="stylesheet" href="<%- url_for('/css/base.css') %>">
+<link rel="stylesheet" href="<%- url_for('/css/glass.css') %>">
+<link rel="stylesheet" href="<%- url_for('/css/blog.css') %>">
+<% if (introHere) { %><link rel="stylesheet" href="<%- url_for('/css/intro.css') %>"><% } %>
+<% if (page.layout === 'about-card') { var cardAvatarPreload = (page.card && page.card.avatar === false) ? '' : ((page.card && page.card.avatar) || avatarPath); %>
+<link rel="stylesheet" href="<%- url_for('/css/idcard.css') %>">
+<% if (cardAvatarPreload) { %>
+<% if (cardAvatarPreload === avatarPath) { %>
+<link rel="preload" as="image" href="<%- url_for(cardAvatarPreload) %>" fetchpriority="high">
+<% } else { %>
+<link rel="preload" as="fetch" href="<%- url_for(cardAvatarPreload) %>" crossorigin="anonymous" fetchpriority="high">
+<% } %>
+<% } %>
+<link rel="modulepreload" href="<%- url_for('/js/idcard.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/idcard/worker.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/idcard/engine.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/lib/three-idcard.min.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/idcard/card-geometry.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/idcard/theme-noir-titanium.js') %>">
+<link rel="modulepreload" href="<%- url_for('/js/idcard/lanyard.js') %>">
+<% } %>
+<% if (page.layout === 'alien-booster') { %>
+<link rel="stylesheet" href="<%- url_for('/css/alien-booster.css') %>">
+<link rel="preload" as="image" href="<%- url_for('/images/alien-booster-icon.png') %>" fetchpriority="high">
+<% } %>
+<% if (theme.accent && theme.accent !== '#0071e3') { %>
+<style>:root { --accent: <%= theme.accent %>; }</style>
+<% } %>

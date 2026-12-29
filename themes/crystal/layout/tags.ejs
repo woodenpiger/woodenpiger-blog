@@ -1,0 +1,27 @@
+<%
+  var tags = site.tags.sort('length', -1);
+  var max = 1;
+  tags.each(function (t) { if (t.length > max) max = t.length; });
+%>
+<header class="stream-bar crystal-glass crystal-interactive" data-no-tilt data-liquid-lens data-liquid-bezel="18" data-liquid-scale="16" data-liquid-blur="18" data-liquid-saturate="110" data-liquid-brightness="1.06" data-reveal style="--ri: 0">
+  <div class="stream-bar__inner glass-inner">
+    <div class="stream-bar__top">
+      <div class="stream-bar__title">
+        <h1><%= page.title || __('tags') %></h1>
+        <span><%= _p('total_tags', site.tags.length) %> · 按热度排序</span>
+      </div>
+      <div class="tag-filter-wrap">
+        <%- partial('_partial/icon', { name: 'search' }) %>
+        <input type="search" class="tag-filter-input" id="tag-filter-input" placeholder="筛选标签..." aria-label="筛选标签" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+  </div>
+</header>
+<div class="tag-wall crystal-glass" id="tag-wall" data-reveal>
+  <% tags.each(function (t) { var w = (t.length / max); %>
+  <a class="chip chip--lg glass-inner" data-tag-name="<%= t.name.toLowerCase() %>" href="<%- url_for(t.path) %>" style="--w: <%= w.toFixed(2) %>">
+    <span>#<%= t.name %></span><em class="chip__count num"><%= t.length %></em>
+  </a>
+  <% }) %>
+  <p class="tag-wall__empty" id="tag-wall-empty" hidden>未找到匹配标签</p>
+</div>

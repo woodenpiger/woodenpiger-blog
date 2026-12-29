@@ -1,0 +1,10 @@
+<% if (page.total > 1) { %>
+<nav class="pagination crystal-surface" aria-label="Pagination" data-reveal>
+  <%- paginator({
+    prev_text: partial('_partial/icon', { name: 'chevron-left' }) + '<span class="visually-hidden">' + __('prev_page') + '</span>',
+    next_text: partial('_partial/icon', { name: 'chevron-right' }) + '<span class="visually-hidden">' + __('next_page') + '</span>',
+    mid_size: 1,
+    escape: false
+  }) %>
+</nav>
+<% } %>

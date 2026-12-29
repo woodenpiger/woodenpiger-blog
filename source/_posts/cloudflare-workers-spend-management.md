@@ -142,7 +142,7 @@ cf billing spend-policies create --body '{
 
 1. Cloudflare 官方博客《Introducing Spend Management: Spending limits and alerts for Cloudflare》：[blog.cloudflare.com](https://blog.cloudflare.com/spend-management/)
 2. Cloudflare 计费文档《Spending limits and alerts》：[developers.cloudflare.com](https://developers.cloudflare.com/billing/manage/spend-management/)
-3. Cloudflare 社区《Feature Request: Hard spending/usage caps for the age of AI agents》：[community.cloudflare.com](http://community.cloudflare.com/t/feature-request-hard-spending-usage-caps-for-the-age-of-ai-agents-context/974969)
+3. Cloudflare 社区《Feature Request: Hard spending/usage caps for the age of AI agents》：[community.cloudflare.com](https://community.cloudflare.com/t/feature-request-hard-spending-usage-caps-for-the-age-of-ai-agents-context/974969)
 
 整理日期：2026 年 11 月 16 日。本文仅用于技术科普与参考。
 

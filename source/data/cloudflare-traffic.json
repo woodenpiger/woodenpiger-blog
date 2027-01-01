@@ -1,11 +1,11 @@
 {
   "source": "Cloudflare Zone Analytics",
   "zone": "owo24.com + wood-glitch.com",
-  "periodStart": "2026-12-01",
-  "periodEnd": "2026-12-31",
-  "updatedAt": "2026-12-31T10:20:51+08:00",
-  "visitors": 6070,
-  "pageViews": 6923,
-  "requests": 39495,
+  "periodStart": "2026-12-02",
+  "periodEnd": "2027-01-01",
+  "updatedAt": "2027-01-01T10:21:03+08:00",
+  "visitors": 5924,
+  "pageViews": 7123,
+  "requests": 36835,
   "note": "访问人数为 Cloudflare 日唯一访客数汇总；总访问量为同期 HTML 页面浏览量。"
 }
